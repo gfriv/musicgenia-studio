@@ -2,26 +2,41 @@
 const StudioWeb=(()=>{
  const rate=48000, f32=n=>new Float32Array(n), pair=n=>[f32(n),f32(n)];
  const decoder=new OfflineAudioContext(2,1,rate);
- const imports=new Map(),assets=new Map();let urls=[],labUrls=[],catalog,marks;
+ const imports=new Map(),assets=new Map();
+ let catalog,marks,baseline,arrangement,mixUrl,labUrls=[];
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(+n)?+n:0));
+ const smooth=x=>x*x*(3-2*x);
+ const defaults={energy:65,seed:51,engine:'score',duck:11,gain:0,lift:0,alt:false,
+  voiceOff:false,fxOff:false,musicOff:false,solo:'',voiceGain:0,fxGain:0,
+  styleOverride:'',tempo:0,texture:'original',swing:0,fadeIn:0,fadeOut:0};
  const json=async name=>{const r=await fetch('media/'+name);if(!r.ok)throw Error('Falta el recurso '+name);return r.json()};
  const decode=async blob=>{const b=await decoder.decodeAudioData(await blob.arrayBuffer());return [b.getChannelData(0),b.getChannelData(b.numberOfChannels-1)]};
  async function asset(name){
   if(!assets.has(name)){
-   if(assets.size>=16)assets.delete(assets.keys().next().value);
+   if(assets.size>=12)assets.delete(assets.keys().next().value);
    assets.set(name,fetch('media/'+name).then(async r=>{if(!r.ok)throw Error('No se pudo cargar '+name);return decode(await r.blob())}).catch(e=>{assets.delete(name);throw e}))
-  }return assets.get(name);
+  }else{
+   const cached=assets.get(name);assets.delete(name);assets.set(name,cached)
+  }
+  return assets.get(name);
  }
  function adapt(buf,seconds,source,trim=false){
-  const n=Math.round(seconds*rate),end=Math.round(source*rate),cut=Math.round(n*.52);
+  const n=Math.round(seconds*rate),end=Math.round(source*rate),cut=Math.round(seconds*.52*rate);
   let y=pair(n);
   for(let k=0;k<2;k++){
    let x=buf[k],a=y[k];
    if(source<=seconds+.001||trim)a.set(x.subarray(0,n));
    else{
-    a.set(x.subarray(0,cut));a.set(x.subarray(end-n+cut,end),cut);
-    for(let i=0;i<1000;i++){a[cut-i-1]*=i/1000;a[cut+i]*=i/1000}
+    // Both sides stay aligned to the original frames outside a 40 ms overlap.
+    const jump=end-n,r=Math.min(960,cut,n-cut);
+    a.set(x.subarray(0,cut-r));a.set(x.subarray(jump+cut+r,end),cut+r);
+    for(let i=cut-r;i<cut+r;i++){
+     const w=smooth((i-cut+r)/(2*r-1));
+     a[i]=(1-w)*(x[i]||0)+w*(x[i+jump]||0)
+    }
    }
-   for(let i=0;i<1000;i++){a[i]*=i/1000;a[n-i-1]*=i/1000}
+   const edge=Math.min(1000,n>>1);
+   for(let i=0;i<edge;i++){a[i]*=i/edge;a[n-i-1]*=i/edge}
   }return y
  }
  function level(y,target=.126){
@@ -77,15 +92,37 @@ const StudioWeb=(()=>{
   }
   let current=0;for(let i=0;i<n;i++){let y=env[(i/480)|0];current+=(y-current)*(current<y?.00082:.00021);out[i]=current}return out
  }
- function mix(ctx,song,tag){
-  let {s,p,voice,fx,duck,shots,video}=ctx;
-  let n=voice[0].length,m=pair(n),x=pair(n),u=f32(n),isA=tag==='A';
-  if(!isA)for(let [start,end,change] of s.automation){
-   let a=Math.round(start*rate),b=Math.min(n,Math.round(end*rate));for(let i=a;i<b;i++)u[i]+=change*Math.min(1,(i-a)/10560,(b-i)/10560)
+ function audible(s,track){return s.solo?s.solo===track:!s[track+'Off']}
+ function scaledTrack(buf,dbGain){
+  if(!dbGain)return buf;
+  const y=pair(buf[0].length),g=10**(dbGain/20);
+  for(let k=0;k<2;k++)for(let i=0;i<buf[k].length;i++)y[k][i]=buf[k][i]*g;
+  return y
+ }
+ function automation(s,n){
+  if(!s.automation.length)return null;
+  const values=f32(n);
+  for(const [start,end,change] of s.automation){
+   const a=Math.round(clamp(start*rate,0,n)),b=Math.round(clamp(end*rate,0,n));
+   const edge=Math.max(1,Math.min(10560,(b-a)>>2)),target=clamp(change,-60,24);
+   // Newer regions replace the earlier local level; they never add hidden dB.
+   for(let i=a;i<b;i++){
+    const w=smooth(Math.min(1,(i-a)/edge,(b-1-i)/edge));
+    values[i]+=w*(target-values[i])
+   }
   }
+  return values
+ }
+ function mix(ctx,song,tag){
+  const {s,voice,fx,duck,shots,video}=ctx;
+  const n=voice[0].length,m=pair(n),x=pair(n),music=audible(s,'music');
+  const u=music?automation(s,n):null,fadeIn=Math.round(s.fadeIn*rate),fadeOut=Math.round(s.fadeOut*rate);
+  const base=10**(s.gain/20),factor=Math.LN10/20;
   let vx=0,mx=0,peak=0;
   for(let i=0;i<n;i++){
-   let g=s.musicOff?0:10**(((isA?0:s.gain)+u[i]-duck[i]*(isA?4:s.duck))/20);
+   let g=music?base*Math.exp(((u?u[i]:0)-duck[i]*s.duck)*factor):0;
+   if(i<fadeIn)g*=smooth(i/fadeIn);
+   if(i>=n-fadeOut)g*=smooth((n-1-i)/fadeOut);
    for(let k=0;k<2;k++){
     let v=voice[k][i],z=m[k][i]=song[k][i]*g;
     if(duck[i]>.4){vx+=v*v;mx+=z*z}
@@ -93,59 +130,158 @@ const StudioWeb=(()=>{
     x[k][i]=y;peak=Math.max(peak,Math.abs(y))
    }
   }
-  let url=URL.createObjectURL(wav(x));(tag==='C'?labUrls:urls).push(url);
-  return {url,video,state:structuredClone(s),tag,shots,stats:{gap:vx&&mx?+(db(vx/mx)).toFixed(1):null,lufs:+loudness(x).toFixed(2),peak:+db(peak*peak).toFixed(1)},peaks:[m,voice,fx].map(waveform),stems:[m,voice,fx]}
+  const result={video,state:structuredClone(s),tag,shots,stats:{gap:vx&&mx?+(db(vx/mx)).toFixed(1):null,lufs:+loudness(x).toFixed(2),peak:+db(peak*peak).toFixed(1)},peaks:[waveform(m),ctx.voicePeaks,ctx.fxPeaks],stems:[m,voice,fx]};
+  // RMS of the final stereo mix, at ~23 readings/s for a 30 s take.
+  result.vu=x.map(samples=>Float32Array.from({length:700},(_,k)=>{
+   let start=Math.floor(k*samples.length/700),end=Math.floor((k+1)*samples.length/700),sum=0;
+   for(let j=start;j<end;j+=6)sum+=samples[j]*samples[j];
+   return Math.sqrt(sum/Math.ceil((end-start)/6))
+  }));
+  result.url=URL.createObjectURL(wav(x));
+  return result
  }
  function synth(s,shots,v=0){
-  let x=webScore(s.style,s.duration,s.energy/100,s.seed,v,shots),n=Math.round(s.duration*rate),m=pair(n);
+  const x=webScore(s.styleOverride||s.style,s.duration,s.energy/100,s.seed,v,shots,
+   {tempo:s.tempo,texture:s.texture,swing:s.swing}),n=Math.round(s.duration*rate),m=pair(n);
   for(let i=0;i<n;i++){
-   let j=i>>1,t=i%2?(x[j]+(x[j+1]||0))*.5:x[j];
+   let j=i>>1,t=i%2?((x[j]||0)+(x[j+1]||0))*.5:(x[j]||0);
    let w=(x[j-213]||0)*.05;m[0][i]=t+w;m[1][i]=t-w
   }
   return m
  }
- async function render(opt){
-  marks??=await json('shots.json');
-  let key=opt.key,p=imports.get(key)||library.find(o=>o.key===key);
-  if(!p)throw Error('Vuelve a elegir tu archivo.');
-  let s={duration:p.duration,energy:65,edits:[],seed:51,engine:'score',duck:11,gain:0,lift:0,automation:[],alt:false,voiceOff:false,fxOff:false,musicOff:false,...opt,style:p.style};
-  let d=s.duration,orig=p.duration,n=Math.round(d*rate),demo=p.mode==='demo',short=d<orig-.001,split=d*.52;
-  s.start??=+(d*.7).toFixed(2);s.end??=d;
-  let shots=(marks[key]||[0]).filter(t=>t<split||t>=split+orig-d).map(t=>t<split?t:t-orig+d);
-  if(short&&p.video)shots.push(split);shots.sort((a,b)=>a-b);
-  let video=p.video?(demo?'media/'+key+'.mp4':p.source):null;
-  let [raw,v,f]=demo?await Promise.all([asset(key+'0.mp3'),narration(key,d,s.alt),asset(key+'-fx.mp3')]):[p.files.track||null,p.files.voice,p.files.fx];
-  const voice=s.voiceOff||!v?pair(n):demo?v:adapt(v,d,orig),fx=s.fxOff||!f?pair(n):adapt(f,d,orig);
-  let ctx={s,p,shots,voice,fx,video,duck:detector(voice)};
-  let reference=raw?adapt(raw,d,orig,true):synth({...s,energy:65,seed:51},[],0);
-  if(!demo&&raw)level(reference);
-  const a=mix(ctx,reference,'A');
+ function customScore(s){
+  return !!(s.styleOverride||s.tempo||s.swing||(s.texture&&s.texture!=='original'))
+ }
+ function settings(opt,p){
+  const s={...defaults,edits:[],automation:[],duration:p.duration,...opt,style:p.style};
+  s.start??=+(s.duration*.7).toFixed(2);s.end??=s.duration;
+  s.voiceGain=clamp(s.voiceGain,-80,24);s.fxGain=clamp(s.fxGain,-80,24);
+  if(!['music','voice','fx'].includes(s.solo))s.solo='';
+  s.fadeIn=clamp(s.fadeIn,0,s.duration);s.fadeOut=clamp(s.fadeOut,0,s.duration);
+  s.swing=clamp(s.swing,0,60);s.tempo=clamp(s.tempo,0,400);
+  if(!Object.hasOwn(titles,s.styleOverride))s.styleOverride='';
+  if(!['pulse','ambient','acoustic','minimal'].includes(s.texture))s.texture='original';
+  if(customScore(s))s.engine='score';
+  return s
+ }
+ function splice(song,arr,from,to,maxEdge=14500){
+  const n=song[0].length,a=Math.round(clamp(from*rate,0,n)),b=Math.round(clamp(to*rate,0,n));
+  const edge=Math.max(1,Math.min(maxEdge,(b-a)>>2));
+  for(let i=a;i<b;i++){
+   const w=smooth(Math.min(1,a===0?1:(i-a)/edge,b===n?1:(b-1-i)/edge));
+   for(let k=0;k<2;k++)song[k][i]+=w*(arr[k][i]-song[k][i])
+  }
+ }
+ async function instrument(s,p,shots,raw){
+  const {key,duration:d}=s,demo=p.mode==='demo',orig=p.duration;
   let song;
   if(s.engine==='ace')song=level(adapt(await asset('ace.mp3'),d,30));
   else if(s.engine==='track'&&p.files?.track)song=level(adapt(raw,d,orig));
-  else if(demo&&s.seed===51&&s.energy===65&&s.engine==='score')song=adapt(raw,d,orig);
+  else if(demo&&s.seed===51&&s.energy===65&&s.engine==='score'&&!customScore(s))song=adapt(raw,d,orig);
   else song=synth(s,shots);
-  for(let [from,to,variant] of s.edits.slice(-16)){
-   let start=Math.round(from*rate),end=Math.min(n,Math.round(to*rate));
-   if(variant>10&&demo&&d===30){song=adapt(await asset(key+(variant-10)+'.mp3'),d,d);continue}
-   let arr=synth(s,shots,variant);
-   for(let i=start;i<end;i++){
-    let w=Math.min(1,(i-start)/14500,end===n?1:(end-i)/14500);
-    for(let k=0;k<2;k++)song[k][i]+=w*(arr[k][i]-song[k][i])
+  // Keep the entire edit history. Materialize each distinct source at most once.
+  const variations=new Map();
+  for(let [from,to,variant] of s.edits){
+   if(variant>10){
+    if(!demo||![11,12].includes(variant))continue;
+    // The catalog contains alternate endings only. Keep the existing intro.
+    const offset=30-d;
+    if(offset>0&&from>=21){from-=offset;to-=offset}
+    from=Math.max(from,d*.52,21-offset);to=Math.min(to,d);
+    if(from>=to)continue;
+    if(!variations.has(variant))variations.set(variant,adapt(await asset(key+(variant-10)+'.mp3'),d,30));
+    splice(song,variations.get(variant),from,to,1440)
+   }else if(from<to&&to>0&&from<d){
+    if(!variations.has(variant))variations.set(variant,synth(s,shots,variant));
+    splice(song,variations.get(variant),from,to)
    }
   }
-  let b=mix(ctx,song,'B');
-  for(const u of urls.slice(0,-2).concat(labUrls))URL.revokeObjectURL(u);urls=urls.slice(-2);labUrls=[];
-  return {A:a,B:b,project:p,sample:key==='car',ctx}
+  return song
  }
- function compatible(s){return titles[s.key]&&s.engine==='score'&&s.energy===65&&s.duration===30&&s.seed===51&&!s.edits.length}
+ async function reference(p,d,shots,video){
+  if(baseline?.p===p&&baseline.d===d)return baseline;
+  const demo=p.mode==='demo',n=Math.round(d*rate),key=p.key;
+  const s=settings({key,duration:d,duck:4,engine:!demo&&p.files.track?'track':'score'},p);
+  const [raw,v,f]=demo?await Promise.all([asset(key+'0.mp3'),narration(key,d,false),asset(key+'-fx.mp3')]):[p.files.track||null,p.files.voice,p.files.fx];
+  const voice=!v?pair(n):demo?v:adapt(v,d,p.duration),fx=!f?pair(n):adapt(f,d,p.duration);
+  const ctx={s,p,shots,voice,fx,video,duck:v?detector(voice):voice[0],voicePeaks:waveform(voice),fxPeaks:waveform(fx)};
+  const original=raw?adapt(raw,d,p.duration,true):synth(s,[],0);
+  if(!demo&&raw)level(original);
+  return {p,d,raw,ctx,a:mix(ctx,original,'A')}
+ }
+ async function channels(ref,s){
+  const ctx={...ref.ctx,s};
+  let silent;
+  const silence=()=>silent??=pair(Math.round(s.duration*rate));
+  if(!audible(s,'voice')){
+   ctx.voice=silence();ctx.duck=ctx.voice[0]
+  }else if((s.alt&&s.key==='radio')||s.voiceGain){
+   const v=s.alt&&s.key==='radio'?await narration(s.key,s.duration,true):ctx.voice;
+   ctx.voice=scaledTrack(v,s.voiceGain);ctx.duck=detector(ctx.voice)
+  }
+  ctx.fx=audible(s,'fx')?scaledTrack(ctx.fx,s.fxGain):silence();
+  if(ctx.voice!==ref.ctx.voice)ctx.voicePeaks=waveform(ctx.voice);
+  if(ctx.fx!==ref.ctx.fx)ctx.fxPeaks=waveform(ctx.fx);
+  return ctx
+ }
+ function clearLab(){
+  for(const u of labUrls)URL.revokeObjectURL(u);
+  labUrls=[]
+ }
+ // Keep the four small demo clips seekable even on hosts without HTTP ranges.
+ const clips=new Map();
+ async function demoClip(key){
+  if(!clips.has(key)){
+   const response=await fetch('media/'+key+'.mp4');
+   if(!response.ok)throw Error('No se pudo cargar el vídeo de muestra.');
+   clips.set(key,URL.createObjectURL(await response.blob()))
+  }
+  return clips.get(key)
+ }
+ async function render(opt){
+  marks??=await json('shots.json');
+  const key=opt.key,p=imports.get(key)||library.find(o=>o.key===key);
+  if(!p)throw Error('Vuelve a elegir tu archivo.');
+  const s=settings(opt,p),d=s.duration,orig=p.duration,split=d*.52;
+  const shots=(marks[key]||[0]).filter(t=>t<split||t>=split+orig-d).map(t=>t<split?t:t-orig+d);
+  if(d<orig-.001&&p.video)shots.push(split);shots.sort((a,b)=>a-b);
+  const video=p.video?(p.mode==='demo'?await demoClip(key):p.source):null;
+  const ref=await reference(p,d,shots,video);
+  try{
+   const ctx=await channels(ref,s);
+   // Changing only gain, solo, region, voice or fades never resynthesizes music.
+   const signature=JSON.stringify([key,d,s.engine,s.energy,s.seed,s.styleOverride,s.tempo,s.texture,s.swing,s.edits,shots]);
+   ctx.song=signature===arrangement?.signature?arrangement.song:await instrument(s,p,shots,ref.raw);
+   const b=mix(ctx,ctx.song,'B');
+   if(baseline&&baseline!==ref)URL.revokeObjectURL(baseline.a.url);
+   if(mixUrl)URL.revokeObjectURL(mixUrl);
+   clearLab();baseline=ref;arrangement={signature,song:ctx.song};mixUrl=b.url;
+   return {A:ref.a,B:b,project:p,sample:key==='car',ctx}
+  }catch(error){
+   if(ref!==baseline)URL.revokeObjectURL(ref.a.url);
+   throw error
+  }
+ }
+ function compatible(s){
+  return !!titles[s.key]&&s.engine==='score'&&s.energy===65&&s.duration===30&&s.seed===51&&!s.edits.length&&!customScore(s)
+ }
  async function labReport(){
   if(!compatible(st))throw Error('Elige el arreglo original de 30 s de una demo.');
   catalog??=await json('web-lab.json');
-  let report=catalog[st.key].report;
-  const parts=await Promise.all([0,1,2].map(i=>asset(st.key+i+'.mp3')));
-  labUrls.forEach(u=>URL.revokeObjectURL(u));labUrls=[];
-  let versions=parts.map((buf,i)=>({...mix({...data.ctx,s:{...st,start:21,end:30}},adapt(buf,30,30),'C'),id:i}));
+  const report=catalog[st.key].report;
+  const parts=await Promise.all([1,2].map(i=>asset(st.key+i+'.mp3')));
+  const versions=[];
+  try{
+   for(let i=0;i<3;i++){
+    const s={...st,start:21,end:30,edits:i?[[21,30,i+10]]:[]};
+    const song=i?data.ctx.song.map(x=>x.slice()):data.ctx.song;
+    if(i)splice(song,adapt(parts[i-1],30,30),21,30,1440);
+    versions.push({...mix({...data.ctx,s},song,'C'),id:i})
+   }
+  }catch(error){
+   versions.forEach(v=>URL.revokeObjectURL(v.url));throw error
+  }
+  clearLab();labUrls=versions.map(v=>v.url);
   return {report,versions}
  }
  async function localFile(form){

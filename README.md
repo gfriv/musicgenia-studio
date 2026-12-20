@@ -1,58 +1,83 @@
 # MusicGenia Studio
 
-[**Abrir la demo en el navegador**](https://gfriv.github.io/musicgenia-studio/) · [Instalar el estudio de escritorio](desktop/README.md) · [Laboratorio JEPA](desktop/lab/JEPA.md) · [Créditos](docs/media/credits.md)
+[**Abrir la demo web**](https://gfriv.github.io/musicgenia-studio/) · [Vídeo de 10 s con sonido](https://gfriv.github.io/musicgenia-studio/demo.mp4) · [Plan de mejora](PLAN.md) · [Estudio de escritorio](desktop/README.md) · [Laboratorio JEPA](desktop/lab/JEPA.md) · [Créditos](docs/media/credits.md)
 
 **MusicGenia Studio es un prototipo demostrativo de dirección musical para piezas audiovisuales.** Explora cómo adaptar una banda sonora cuando cambia el montaje de una campaña. El editor puede acortar un anuncio, dar espacio a la voz o ensayar un final distinto y escuchar cada decisión sobre la misma imagen.
 
-![Edición web del estudio](estudio.png)
+![MusicGenia Studio con el monitor y las pistas de música, voz y efectos](estudio.png)
 
-## Una prueba en dos minutos
+## De un anuncio de 30 segundos a una versión de 15
 
-1. Abre **Vértice**, reproduce el anuncio y alterna A y B. A aplica una atenuación estándar bajo la voz. B aplica los ajustes del estudio. La escucha iguala la sonoridad entre versiones. La mezcla exportada conserva su nivel.
-2. En **JEPA**, pulsa **Comparar tres tomas**. Salta a las marcas de movimiento, escucha los tres cierres y prueba el orden aleatorio en **Comparar**.
-3. En **Asistente**, escribe «Haz una versión de 15 segundos, que la música crezca al aparecer el coche y que la voz quede clara». La aparición del coche está marcada previamente en esta demo. Para otra escena puedes indicar tiempos exactos.
-4. Selecciona un tramo de la onda, pulsa **Recomponer** y escucha el empalme. Para indicar un cambio de nivel, prueba «Baja 3 dB del segundo 4 al 9». Usa Ctrl + Z para deshacer.
-5. En **Cambiar**, elige una pieza nueva sintetizada en el navegador o escucha la toma de Vértice producida con ACE-Step. Exporta una mezcla, sus pistas o el vídeo terminado.
+1. **Escucha el original.** Abre **Proyectos → Vértice**. Pulsa **Espacio** para reproducir y cambia de **Plato 3D** a **Vídeo**. Alterna **A · Base** y **B · Estudio** sobre el mismo plano. A se mantiene fija para ese proyecto y duración. B recoge tus cambios.
+2. **Prueba los cierres antes de recomponer.** Con la composición original de 30 s, abre **JEPA → Comparar tres tomas**. Escucha **Actual**, **Ascendente** e **Íntima**. Pulsa una marca para revisar el movimiento. En **Comparar → Escucha a ciegas** puedes ocultar el orden. Para conservar una alternativa, pulsa **Aplicar toma C al montaje**. El cambio queda limitado a los segundos 21 a 30.
+3. **Guarda el montaje largo.** En **Tomas**, dale un nombre y pulsa **Guardar B**. Elige **15 s** junto al título. Arrastra sobre los fotogramas o las ondas, activa **Repetir selección** y pulsa **Recomponer**. Escucha ambos lados del empalme.
+4. **Deja sitio a la voz.** En **Asistente**, escribe «Baja 3 dB del segundo 4 al 9». En **Mezcla** ajusta **Bajo la voz** y pulsa **Aplicar**. Vuelve a comparar A y B. El monitor iguala la sonoridad para la escucha y la exportación conserva los niveles del montaje.
+5. **Entrega la versión elegida.** Desactiva los solos o silencios que hayas usado para revisar pistas. Selecciona A, B o C y pulsa **Exportar**. Escucha el resultado y comprueba la última palabra y el cierre musical.
 
-El catálogo también incluye **Extremadura** para turismo, **Impulso** para deporte, **Café Bruma** para una segunda locución de radio y **El umbral** para edición de tráiler.
+Si ya habías editado la demo, guarda tu toma antes de pulsar **Restaurar demo de 30 s** en JEPA. El catálogo también incluye **Extremadura** para turismo, **Impulso** para deporte, **El umbral** para tráiler y **Café Bruma** para radio. En esta última, **Asistente → Segunda voz** cambia la locución del eslogan.
 
-## Dos formas de trabajar
+## Cómo usar la mesa
+
+### Plato 3D y mandos
+
+El [tocadiscos](docs/web/deck.js) se dibuja en WebGL con [Three.js](docs/web/three.mjs). El vinilo gira durante la escucha y el brazo sigue el avance de la pieza. Arrastra el vinilo hacia delante o hacia atrás para buscar un instante. Una vuelta equivale a 1,8 segundos. Si estaba sonando, al soltarlo se reanuda la escucha. Usa el botón de órbita para cambiar el ángulo. Puedes alternar entre **Plato 3D** y **Vídeo**, o **Portada** en radio, sin perder el punto de escucha. La exportación de vídeo utiliza las imágenes del montaje.
+
+Si WebGL no se inicia, el monitor muestra una [imagen fija del tocadiscos](docs/web/deck.jpg). La preferencia de movimiento reducido del sistema desactiva el giro del disco, la animación de entrada y la inclinación con el puntero. Para comparar niveles, consulta las medidas de **Comparar**. Las agujas responden al nivel RMS de los dos canales de la mezcla y al volumen de escucha.
+
+Los mandos de **Música** se renderizaron con Blender Cycles. El [archivo de creación](artwork/mgknob.py) genera la imagen del mando y el navegador utiliza el [PNG preparado](docs/web/knob.png). Puedes arrastrar en diagonal, mantener **Mayús** para afinar, usar las flechas con el mando enfocado o hacer doble clic para restablecerlo. La demo funciona sin instalar Blender.
+
+| Control | Ajuste disponible |
+| --- | --- |
+| **Música** | Elige estilo y textura entre Original, Pulso, Ambiental, Acústica y Mínima. Ajusta el tempo de 60 a 180 BPM, la energía del 0 al 100 % y el *swing* del 0 al 60 %. Pulsa **Componer** o usa el dado para otra variación. |
+| **Mezcla** | Música, voz y efectos de −24 a +8 dB por pista. Reducción bajo la voz de 0 a 24 dB. Cambio en la selección de −18 a +8 dB. Fundidos de entrada y salida de la música de 0 a 5 s. |
+| **Montaje** | Selección mínima de 0,25 s. El imán ajusta los extremos a cortes y marcas cercanos. **S** aísla una pista y **M** la silencia. **Restaurar mezcla** conserva la composición y elimina los ajustes de nivel, fundidos, solos y silencios. |
+| **Tomas** | Guarda hasta 12 configuraciones por proyecto, con nombres de hasta 38 caracteres. Puedes conservar B o una alternativa C. **Restaurar proyecto inicial** recupera los ajustes de partida. |
+
+**Duraciones.** Puedes elegir la duración original y los cortes de 6, 10 o 15 s que quepan en la pieza. Cada duración recuerda su selección, marcas, arreglos y cambios de nivel por zonas. Los controles generales de composición y mezcla se comparten al cambiar de duración. Guarda una toma si quieres recuperar toda la configuración. Los cortes breves conservan el principio y el final del material. Revisa las frases que atraviesen la unión.
+
+**Atajos.** Fuera de los campos de edición, **Espacio** reproduce o pausa, **←** y **→** desplazan un segundo y la tecla **M** añade o retira una marca en el cabezal. Un doble clic sobre una marca la elimina. **Ctrl + Z** deshace y **Ctrl + Y** o **Ctrl + Mayús + Z** rehacen. También puedes usar **⌘ + Z** y **⌘ + Mayús + Z**.
+
+## Importar, guardar y exportar
+
+- En **Importar**, usa vídeo o audio de al menos 5 s. Si dura más de 60 s, se trabaja con el primer minuto. El límite es de 150 MB por archivo que se decodifique como audio. Puedes aportar locución, efectos y música de referencia por separado.
+- Si el vídeo ya contiene música y tienes las pistas independientes, elige **Pistas separadas · ignorar audio del vídeo**. Para conservar voz y ambiente juntos usa **Voz y ambiente sin música · conservar**. Una mezcla final requiere separación previa para sustituir únicamente la música.
+- Los archivos propios se procesan en la pestaña. **Exporta antes de recargarla o cerrarla.** Las configuraciones de las demos se guardan en el almacenamiento local del navegador cuando está disponible. El alojamiento recibe las solicitudes de la página y de sus recursos públicos.
+- **Mezcla WAV** entrega audio estéreo de 16 bits a 48 kHz. El **ZIP** incluye la mezcla, las tres pistas, los ajustes y medidas en JSON y los créditos. **Vídeo** está disponible para proyectos con imagen. El navegador graba en tiempo real en MP4 o WebM, según sus capacidades. Mantén la pestaña visible. La duración puede variar unas décimas de segundo.
+
+## Web y escritorio
 
 | Función | Web | Escritorio |
 | --- | --- | --- |
-| Composición y mezcla | Síntesis JavaScript y Web Audio | Motor de composición en Python |
-| Material propio | Vídeo, audio y pistas independientes, hasta 60 s | También separación de una mezcla final con MRX |
-| Asistente | Órdenes en español mediante reglas | Reglas y propuestas opcionales de IBM Granite |
-| ACE-Step 1.5 Turbo | Una toma ya generada para Vértice | Generación local con los pesos descargados |
-| V-JEPA 2 y Audio-JEPA | Análisis precalculados de los cinco ejemplos | Inferencia sobre archivos nuevos y predictor entrenable |
-| Entrega | WAV, ZIP y grabación MP4 o WebM según el navegador | WAV, ZIP y MP4 mediante FFmpeg |
+| Composición | Síntesis musical en JavaScript y mezcla con Web Audio | Motor de composición en Python |
+| Material propio | Vídeo, audio y pistas separadas | También separación de una mezcla final con MRX |
+| Asistente | Reglas en español y entradas de hasta 500 caracteres | Reglas y propuestas opcionales con Granite |
+| ACE-Step 1.5 Turbo | Una toma ya generada para Vértice, accesible desde el selector de motor en **Música** | Generación local con los pesos descargados |
+| V-JEPA 2 y Audio-JEPA | Informes precalculados de los cinco ejemplos | Análisis de archivos nuevos y predictor entrenable |
+| Entrega | WAV, ZIP y grabación MP4 o WebM | WAV, ZIP y MP4 mediante FFmpeg |
 
-Las órdenes de la edición web se interpretan con reglas. La señal se procesa en el navegador, sin clave de API ni subida de los archivos personales a un servicio de análisis. El alojamiento recibe las peticiones normales de la página y sus recursos públicos. Exporta el material importado antes de cerrar o recargar la pestaña. Las recetas de las demos se conservan en el almacenamiento local del navegador.
+**Qué mide JEPA.** Los [informes](docs/media/web-lab.json) corresponden a los instrumentales originales de 30 s antes de comprimirlos para la web. El predictor estima la continuidad musical y, cuando hay vídeo, el ajuste al movimiento. Las marcas son sugerencias para revisar por oído y por imagen. Si cambias la composición, deja de ofrecerse el análisis original.
 
-Para grabar vídeo, usa una versión reciente de Chrome o Edge de escritorio y mantén la pestaña activa. La grabación en tiempo real puede variar unas décimas de segundo. Para duraciones precisas usa la edición de escritorio. Los recortes breves conservan el comienzo y el cierre. Comprueba los cortes de frase en contenidos propios.
+El predictor ligero se entrenó con 45 pares de secuencias sintéticas. Acertó 10 de 15 transiciones reservadas, frente a 6 de 15 sin imagen. Esta prueba técnica tiene un alcance limitado. El [método](desktop/lab/JEPA.md) y el [plan de mejora](PLAN.md) detallan cómo contrastarlo con preferencias de escucha, inteligibilidad y tiempo de edición.
 
 ## Ejecución y despliegue
 
-La carpeta **docs** contiene la aplicación estática completa. No necesita instalar paquetes. Desde la raíz del repositorio puedes servirla en tu equipo.
+La carpeta `docs` contiene la aplicación estática. Desde la raíz del repositorio puedes servirla en tu equipo con Python.
 
 ```sh
 python -m http.server 8782 --bind 127.0.0.1 --directory docs
 ```
 
-Abre [la dirección local](http://127.0.0.1:8782/). Para reproducir la publicación en GitHub Pages elige la rama `main` y la carpeta `/docs`. La demo es una muestra técnica del proyecto de código abierto. Antes de ofrecer un servicio comercial, elige un alojamiento cuyas condiciones permitan ese uso.
+Abre [la dirección local](http://127.0.0.1:8782/). Para reproducir la publicación en GitHub Pages elige la rama `main` y la carpeta `/docs`.
 
-Para ejecutar el servidor Python y los modelos consulta [la guía de escritorio](desktop/README.md). Los pesos y motores opcionales se instalan por separado. [La guía de descarga](desktop/INSTALACION.md) documenta tamaños y comprobaciones. Los adaptadores remotos están desactivados de forma predeterminada.
+La [guía de escritorio](desktop/README.md) explica cómo iniciar el servidor local. Los motores opcionales y sus pesos se instalan por separado. La [guía de descarga](desktop/INSTALACION.md) documenta tamaños y comprobaciones. Los adaptadores remotos están desactivados de forma predeterminada.
 
-## Qué mide el predictor
+### Comprobar el motor de música
 
-Los informes de [web-lab.json](docs/media/web-lab.json) corresponden a los instrumentales originales de 30 segundos, antes de comprimirlos para la web. Las tres propuestas varían el cierre entre los segundos 21 y 30. La puntuación estima la afinidad con una continuación musical prevista y, si hay vídeo, el ajuste al movimiento. Las marcas son propuestas que debe revisar el editor.
+Desde la raíz del proyecto, ejecuta `node tests/score.test.cjs` con Node.js 20 o posterior. La [prueba del sintetizador](tests/score.test.cjs) verifica el formato de audio, los ataques del ritmo, las variaciones de textura y la firma de cuatro notas al cambiar de duración. Para evaluar si un cierre funciona musicalmente, prueba la escucha a ciegas con la imagen.
 
-El predictor ligero se entrenó con 45 pares de secuencias sintéticas. Acertó 10 de 15 transiciones reservadas, frente a 6 de 15 sin imagen. Es una comprobación técnica de alcance limitado. Falta medir preferencia, inteligibilidad y tiempo ahorrado con oyentes y campañas independientes. [Método y límites](desktop/lab/JEPA.md).
+## Licencias y créditos
 
-## Licencias y atribución
-
-- El código original del prototipo se publica bajo [MIT](LICENSE). Los archivos multimedia, pesos, motores y componentes externos conservan sus condiciones específicas.
-- Los vídeos de muestra son montajes editados. Las imágenes de Extremadura, las tomas de Mixkit y las locuciones sintéticas generadas con Piper tienen [créditos y referencias propios](docs/media/credits.md). Consérvalos al reutilizar las piezas según corresponda. Para una campaña comercial revisa los derechos aplicables a tu uso.
-- La interfaz incluye [Lucide](docs/web/lucide.txt), [fflate](docs/web/fflate-LICENSE.txt), [Manrope](docs/web/fontmanrope.txt), [Space Grotesk](docs/web/fontspacegrotesk.txt) e [IBM Plex Mono](docs/web/fontibmplexmono.txt).
-- MRX procede de [MERL Cocktail Fork](https://github.com/merlresearch/cocktail-fork-separation) con su [licencia MIT](desktop/support/MERL-LICENSE.md). Las fichas de [ACE-Step](https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF), [Granite](https://huggingface.co/ibm-granite/granite-4.0-1b-GGUF), [V-JEPA 2](https://huggingface.co/facebook/vjepa2-vitl-fpc64-256) y [Audio-JEPA](https://huggingface.co/ltuncay/Audio-JEPA-base) describen los modelos opcionales.
-
+- El código original del prototipo se publica bajo [MIT](LICENSE). Conserva los [créditos y referencias de las piezas](docs/media/credits.md) al reutilizar los montajes. Para **Extremadura**, incluye los nueve créditos y sus enlaces.
+- La interfaz incorpora [Three.js bajo MIT](docs/web/three-license.txt), [Lucide](docs/web/lucide.txt) y [fflate bajo MIT](docs/web/fflate-LICENSE.txt).
+- Las tipografías de la mesa usan la licencia SIL Open Font License 1.1. Consulta los textos de [Archivo](docs/web/archivo-OFL.txt), [DM Sans](docs/web/dm-sans-OFL.txt), [Fraunces](docs/web/fraunces-OFL.txt) e [IBM Plex Mono](docs/web/fontibmplexmono.txt).
+- Para los motores opcionales, consulta la [licencia de MRX](desktop/support/MERL-LICENSE.md) y las fichas de [ACE-Step](https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF), [Granite](https://huggingface.co/ibm-granite/granite-4.0-1b-GGUF), [V-JEPA 2](https://huggingface.co/facebook/vjepa2-vitl-fpc64-256) y [Audio-JEPA](https://huggingface.co/ltuncay/Audio-JEPA-base).
