@@ -2,7 +2,7 @@
 
 [**Abrir la demo en el navegador**](https://gfriv.github.io/musicgenia-studio/) · [Instalar el estudio de escritorio](desktop/README.md) · [Laboratorio JEPA](desktop/lab/JEPA.md) · [Créditos](docs/media/credits.md)
 
-Prototipo independiente para adaptar la música de un anuncio cuando el cliente cambia la duración, la locución o el cierre. Permite conservar las partes aprobadas y comparar las alternativas sobre la misma imagen. Este repositorio no representa un producto oficial de la Universidad de Extremadura ni de los titulares de marcas o materiales de muestra.
+**MusicGenia Studio es un prototipo demostrativo de dirección musical para piezas audiovisuales.** Explora cómo adaptar una banda sonora cuando cambia el montaje de una campaña. El editor puede acortar un anuncio, dar espacio a la voz o ensayar un final distinto y escuchar cada decisión sobre la misma imagen.
 
 ![Edición web del estudio](estudio.png)
 
