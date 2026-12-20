@@ -151,3 +151,23 @@ table{width:100%;font-size:.87rem;border-collapse:collapse}td,th{text-align:left
  .heading #title.longName{font-size:clamp(1.13rem,6.35vw,1.9rem)}
  #toast{bottom:7px;padding:9px 13px;font-size:.8rem}
 }
+
+#jeProgress h2{margin:8px 0 20px;font:italic 500 2rem Display,Georgia,serif;letter-spacing:-.05em}
+#jeProgress progress{display:block;width:100%;height:13px;margin:12px 0;accent-color:var(--blue)}
+#jeProgress button{margin-top:16px}
+.jeTag{display:flex;align-items:center;gap:8px;color:var(--blue);font:500 .76rem Mono}
+.jeBrief{border-left:3px solid var(--blue);padding:0 12px;overflow-wrap:anywhere}
+.jeBrief p{margin-top:5px}
+#research{grid-template-columns:minmax(0,1fr)}
+#research #catalogDemo{justify-content:center}
+.jeSummary{justify-content:space-between}
+.jeSummary #jeReport{padding:3px;color:var(--blue);font-weight:600}
+.jeName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#research .jeActions{gap:8px}
+#research .jeActions #jeAgain{width:auto}
+#research .jeActions #commitTake{flex:1}
+#research:has([data-take]) .jeListen{font-size:.77rem}
+#upload summary{cursor:pointer;color:var(--blue);font-weight:650;font-size:.88rem}
+#upload details[open]>*:not(summary){margin-top:10px}
+#content table td{overflow-wrap:anywhere}
+@media(max-height:820px) and (min-width:801px){#research:not(:has([data-take])){gap:7px}#research p{font-size:.82rem;line-height:1.35}}

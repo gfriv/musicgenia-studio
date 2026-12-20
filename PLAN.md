@@ -16,7 +16,7 @@ Imaginemos que el nombre del producto cae justo donde habría que cortar. La mel
 | Composición | El [motor musical](docs/web/score.js) permite elegir estilo y textura, fijar el tempo entre 60 y 180 BPM, ajustar la energía del 0 al 100 % y variar el *swing* del 0 al 60 %. |
 | Comparación | A mantiene una referencia estable por proyecto y duración. B contiene el montaje. C permite escuchar un cierre alternativo antes de incorporarlo. **Tomas** guarda hasta 12 configuraciones por proyecto. Con material importado se conservan durante la sesión de la pestaña. |
 
-**Hasta dónde llega el análisis web.** Los informes JEPA están precalculados sobre las cinco composiciones originales de 30 segundos. Las alternativas cambian el tramo de 21 a 30 segundos. En radio se analiza la continuidad musical. Con vídeo también se considera el movimiento. Al cambiar la composición, su informe original deja de ser aplicable. El análisis de material nuevo corresponde al estudio de escritorio.
+**Análisis web.** [JEPA en el navegador](JEPA-WEB.md) compara tres bandas sonoras con el vídeo importado. Calcula la continuidad en audio y el ajuste audiovisual en el equipo de quien edita. El modo de solo música permite trabajar sin vídeo. La escucha precalculada queda disponible como ejemplo rápido en los cinco proyectos originales.
 
 Las puntuaciones ayudan a decidir qué escuchar primero. En cuatro de los cinco informes, las dos mejores tomas quedan separadas por menos de 0,001 puntos. Esa proximidad aconseja escuchar las alternativas sin conocer su orden. La puntuación carece de una equivalencia demostrada con la preferencia del público.
 

@@ -176,7 +176,7 @@ const StudioWeb=(()=>{
   const {key,duration:d}=s,demo=p.mode==='demo',orig=p.duration;
   let song;
   if(s.engine==='ace')song=level(adapt(await asset('ace.mp3'),d,30));
-  else if(s.engine==='track'&&p.files?.track)song=level(adapt(raw,d,orig));
+  else if(s.engine==='track'&&p.files?.track)song=level(adapt(p.files[s.trackKey]||raw,d,orig));
   else if(demo&&s.seed===51&&s.energy===65&&s.engine==='score'&&!customScore(s))song=adapt(raw,d,orig);
   else song=synth(s,shots);
   // Keep the entire edit history. Materialize each distinct source at most once.
@@ -242,7 +242,7 @@ const StudioWeb=(()=>{
   marks??=await json('shots.json');
   const key=opt.key,p=imports.get(key)||library.find(o=>o.key===key);
   if(!p)throw Error('Vuelve a elegir tu archivo.');
-  const s=settings(opt,p),d=s.duration,orig=p.duration,split=d*.52;
+  const s=settings({engine:p.track?'track':'score',...opt},p),d=s.duration,orig=p.duration,split=d*.52;
   const shots=(marks[key]||[0]).filter(t=>t<split||t>=split+orig-d).map(t=>t<split?t:t-orig+d);
   if(d<orig-.001&&p.video)shots.push(split);shots.sort((a,b)=>a-b);
   const video=p.video?(p.mode==='demo'?await demoClip(key):p.source):null;
@@ -250,7 +250,8 @@ const StudioWeb=(()=>{
   try{
    const ctx=await channels(ref,s);
    // Changing only gain, solo, region, voice or fades never resynthesizes music.
-   const signature=JSON.stringify([key,d,s.engine,s.energy,s.seed,s.styleOverride,s.tempo,s.texture,s.swing,s.edits,shots]);
+   ctx.raw=ref.raw;
+   const signature=JSON.stringify([key,d,s.engine,s.trackKey,s.energy,s.seed,s.styleOverride,s.tempo,s.texture,s.swing,s.edits,shots]);
    ctx.song=signature===arrangement?.signature?arrangement.song:await instrument(s,p,shots,ref.raw);
    const b=mix(ctx,ctx.song,'B');
    if(baseline&&baseline!==ref)URL.revokeObjectURL(baseline.a.url);
@@ -284,6 +285,37 @@ const StudioWeb=(()=>{
   clearLab();labUrls=versions.map(v=>v.url);
   return {report,versions}
  }
+ async function liveTakes(){
+  const p=data.project,versions=[],names=[];
+  if(!audible(st,'music'))throw Error('Activa Música y quita el solo de voz o efectos para analizar la banda sonora.');
+  const start=st.start,end=st.end;
+  const previous=st.edits.findLast(x=>x[0]===start&&x[1]===end)?.[2]||0;
+  const others=['track','track2','track3'].filter(k=>p.files?.[k]&&!(st.engine==='track'&&k===(st.trackKey||'track')));
+  const fullTracks=others.length>0;
+  try{
+   for(let id=0;id<3;id++){
+    const s=structuredClone(st);
+    let label=st.engine==='track'?p.trackNames?.[st.trackKey||'track']:'Montaje actual';
+    const key=others[id-1];
+    if(id&&key){
+     Object.assign(s,{engine:'track',trackKey:key,styleOverride:'',texture:'original',tempo:0,swing:0,edits:[],start:0,end:s.duration});
+     label=p.trackNames[key]
+    }else if(id){
+     const variant=1+(previous+id-1)%3;
+     const a=fullTracks?0:start,b=fullTracks?s.duration:end;
+     s.edits.push([a,b,variant]);s.start=a;s.end=b;
+     label='Variación '+variant+' · sintetizada'
+    }
+    const song=id?await instrument(s,p,data.B.shots,data.ctx.raw):data.ctx.song;
+    const mixdown=mix({...data.ctx,s},song,'C');
+    versions.push({...mixdown,id});
+    names.push(label||'Montaje actual');
+    if(!mixdown.stems[0].some(track=>track.some(v=>Math.abs(v)>.00001)))throw Error('La pista musical está en silencio. Elige otra pista o revisa la mezcla.')
+   }
+   return {versions,names,fullTracks,start:fullTracks?0:start,end:fullTracks?st.duration:end}
+  }catch(err){versions.forEach(v=>URL.revokeObjectURL(v.url));throw err}
+ }
+ function keepLive(versions){clearLab();labUrls=versions.map(v=>v.url)}
  async function localFile(form){
   const main=form.get('source'),mode=form.get('mode'),key='file'+Date.now(),style=form.get('style');
   const files={},hasVideo=!!main?.size&&(/video/.test(main.type)||/\.(mp4|mov|webm|m4v)$/i.test(main.name));
@@ -293,15 +325,24 @@ const StudioWeb=(()=>{
    await new Promise((ok,fail)=>{v.onloadedmetadata=ok;v.onerror=()=>fail(Error('Vídeo no compatible. Prueba MP4 con H.264.'));v.src=source});
    duration=v.duration;
   }
-  for(const k of ['voice','track','fx']){
-   let f=form.get(k);if(!f?.size&&k==='voice'&&main?.size&&(!hasVideo||mode==='clean'))f=main;
+  const trackNames={};
+  for(const k of ['track','voice','fx','track2','track3']){
+   let f=form.get(k);
+   if(!f?.size&&main?.size&&((k==='voice'&&mode==='clean')||(k==='track'&&mode==='music')))f=main;
    if(!f?.size)continue;if(f.size>150000000)throw Error('El audio para decodificar debe ocupar menos de 150 MB.');
-   try{files[k]=await decode(f)}catch{throw Error('No se pudo leer el audio. Usa pistas WAV o MP3 o ignora el audio del vídeo.')}
+   try{files[k]=await decode(f)}catch{
+    if(hasVideo&&f===main&&mode==='clean')continue;
+    throw Error('No se pudo leer el audio. Usa pistas WAV o MP3 o ignora el audio del vídeo.')
+   }
+   if(k.startsWith('track'))trackNames[k]=f.name.replace(/\.[^.]+$/,'').slice(0,65);
    duration||=files[k][0].length/rate;name||=f.name;
    files[k]=files[k].map(a=>a.slice(0,rate*60));
   }
   if(!Number.isFinite(duration)||duration<4.995)throw Error('Elige una pieza de 5 segundos o más.');
-  let p={key,title:name.replace(/\.[^.]+$/,'').slice(0,65),video:hasVideo,source,mode:'file',duration:Math.min(60,Math.round(duration*100)/100),style,files,original:duration,track:!!files.track};
+  if((files.track2||files.track3)&&!files.track)throw Error('Añade la primera pista musical para comparar las alternativas.');
+  let p={key,title:name.replace(/\.[^.]+$/,'').slice(0,65),video:hasVideo,source,mode:'file',duration:Math.min(60,Math.round(duration*100)/100),style,files,original:duration,track:!!files.track,trackNames};
+  p.shortMusic=Object.keys(trackNames).some(k=>files[k][0].length/48000<p.duration-.05);
+  p.noVoice=hasVideo&&mode==='clean'&&!files.voice;
   imports.set(key,p);return p
  }
  async function zip(m){
@@ -310,5 +351,5 @@ const StudioWeb=(()=>{
   o['creditos.txt']=new Uint8Array(await (await fetch('media/credits.md')).arrayBuffer());
   return new Blob([fflate.zipSync(o,{level:0})],{type:'application/zip'})
  }
- return {render,labReport,localFile,zip,compatible,time}
+ return {render,labReport,localFile,zip,compatible,time,liveTakes,keepLive}
 })();

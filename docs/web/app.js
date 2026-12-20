@@ -33,11 +33,13 @@ function setState(r,isNew=false){
  data=r;st=copy(r.B.state);lab=null;
  const p=r.project;txt('title',p.title);txt('genre',genres[p.style]+'  /  '+(p.video?'Vídeo':'Audio'));txt('audiotitle',p.title);txt('length',format(st.duration));$('undo').disabled=!history.length;$('redo').disabled=!redoStack.length;draftMix={};
  const next=r.B.video||'';if(next!==video.getAttribute('src')){
-  video.pause();if(next)video.src=next;else video.removeAttribute('src');video.load();
+  video.pause();if(p.mode==='demo'&&p.video)video.poster='media/'+p.key+'.jpg';else video.removeAttribute('poster');
+  if(next)video.src=next;else video.removeAttribute('src');video.load();
  }
  if(isNew&&p.mode!=='demo')onDeck=!next;
  displayView();
  if(now>=st.duration-.04)now=0;
+ for(const old of Object.values(players)){old.onended=null;old.pause();old.removeAttribute('src');old.load()}
  players={};for(const k of ['A','B'])players[k]=player(data[k].url);
  $('pickC').hidden=true;projects();engine();chips();sliders();research();desk();select('B');remember();icons();
 }
@@ -132,7 +134,7 @@ $('editor').onpointerup=e=>{if(anchor==null)return;let b=moment(e);if(Math.abs(a
 $('editor').onpointercancel=()=>anchor=null;
 for(const i of ['in','out'])$(i).onchange=()=>range($('in').value,$('out').value);
 new ResizeObserver(draw).observe($('editor'));
-function tab(v){all('[data-tab]').forEach(b=>{b.classList.toggle('current',b.dataset.tab===v);$(b.dataset.tab).hidden=b.dataset.tab!==v});if(v==='ai'&&st)research()}
+function tab(v){all('[data-tab]').forEach(b=>{b.classList.toggle('current',b.dataset.tab===v);$(b.dataset.tab).hidden=b.dataset.tab!==v});if(v==='ai'&&st){research();if(lab)all('[data-take]').forEach(b=>b.classList.toggle('activeIcon',+b.dataset.take===data.C?.id))}}
 all('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function valueAt(n){return n.automation?.findLast(x=>x[0]<=n.start&&x[1]>=n.end)?.[2]||0}
 function mark(n,g){
@@ -155,28 +157,53 @@ function accents(report){
  return '<div class="chips">'+report.emphasis.map(x=>'<button data-mark="'+x+'" title="Seleccionar acento visual">'+icon('locate-fixed')+Number(x).toFixed(1)+' s</button>').join('')+'</div>';
 }
 function research(){
- let r=$('research');
- $('analyze').hidden=!!lab||!StudioWeb.compatible(st);
+ const r=$('research'),p=data.project;
+ $('analyze').hidden=!!lab;
  if(!lab){
-  if(!StudioWeb.compatible(st)){
-   r.innerHTML='<b>Laboratorio de demostración</b><p>Los análisis se calcularon sobre las cinco composiciones originales de 30 segundos. Para analizar un archivo nuevo puedes usar la versión de escritorio.</p>'+(titles[st.key]?'<button id="recover" class="outline">Restaurar demo de 30 s</button>':'<button id="recover" class="outline">Abrir Vértice</button>');
-   click('recover',()=>titles[st.key]?reset():loadProject('car'));return
-  }
-  r.innerHTML='<b>'+(data.project.video?'V-JEPA 2 + Audio-JEPA':'Audio-JEPA')+'</b><p>Escucha tres arreglos para el cierre, del segundo 21 al 30. El análisis se calculó en el estudio de escritorio usando las pistas instrumentales originales.</p><p>El predictor experimental estima continuidad musical'+(data.project.video?' y ajuste al movimiento':'')+'. Decide por oído.</p>';return
+  const n=Object.keys(p.trackNames||{}).length,canPreview=StudioWeb.compatible(st);
+  const own=st.engine==='track';
+  const explain=n>1?'Compara '+n+' pistas importadas'+(n===2?' y una variación sintetizada':'')+' sobre el montaje.':
+   (own?'Compara tu música':'Compara la música de B')+' con dos variaciones de la selección. Se analiza la pieza entera.';
+  r.innerHTML='<div class="jeTag">'+icon('cpu')+' Inferencia en este navegador</div><b>'+(p.video?'V-JEPA 2 + Audio-JEPA':'Audio-JEPA')+'</b>'+
+   '<p>'+explain+'</p><p>Primera descarga · '+(p.video?'1,56 GB con vídeo o 342 MB solo música':'342 MB para música')+'. Tus archivos se quedan aquí.</p>'+
+   (canPreview?'<button class="outline" id="catalogDemo">'+icon('history')+'Escuchar análisis precalculado</button>':'');
+  if(canPreview)click('catalogDemo',()=>job('Abriendo ejemplo precalculado',async()=>{
+   lab=await post('lab',st);research();take(lab.report.best,false);note('Análisis previo del estudio de escritorio.')
+  }));
+  icons();return
  }
- let t=lab.report,hi=Math.max(...t.scores),tie=hi-[...t.scores].sort((a,b)=>b-a)[1]<.002;
- r.innerHTML='<b>'+(tie?'Resultado muy ajustado':'Mayor afinidad · Toma '+(t.best+1))+'</b><p>'+esc(t.method)+' · '+t.seconds.total.toFixed(1)+' s en escritorio</p>'+t.scores.map((s,i)=>'<button data-take="'+i+'" class="outline">'+icon('headphones')+['Actual','Ascendente','Íntima'][i]+' <span class="mono">'+s.toFixed(4)+'</span></button>').join('')+accents(t)+'<p>'+(t.emphasis?.length?'Las marcas señalan acentos visuales. ':'')+'Elige por oído.</p><button id="commitTake" class="outline">Aplicar toma C al montaje</button>';
+ const t=lab.report,hi=Math.max(...t.scores),tie=hi-[...t.scores].sort((a,b)=>b-a)[1]<.002;
+ const names=lab.names||['Actual','Ascendente','Íntima'];
+ const stamp=t.live?'En este navegador · '+t.windows+' ventanas · '+t.seconds.wall.toFixed(1)+' s':'Precalculado en escritorio · '+t.seconds.total.toFixed(1)+' s';
+ r.innerHTML='<div class="row jeSummary"><b>'+(tie?'Resultado muy ajustado':'Mayor afinidad · Toma '+(t.best+1))+'</b><button id="jeReport" class="plain">Informe</button></div>'+
+  '<p>'+stamp+'</p>'+t.scores.map((s,i)=>'<button data-take="'+i+'" class="outline" title="'+esc(names[i])+'">'+icon('headphones')+'<span class="jeName">'+(i+1)+' · '+esc(names[i])+'</span><span class="mono">'+s.toFixed(4)+'</span></button>').join('')+
+  accents(t)+'<p class="jeListen">Afinidad experimental. Decide por oído.</p><div class="row jeActions"><button id="jeAgain" class="outline" title="Volver a analizar">'+icon('rotate-cw')+'Repetir</button><button id="commitTake" class="outline">Aplicar toma C</button></div>';
  all('[data-take]').forEach(b=>b.onclick=()=>take(+b.dataset.take,true));
- all('[data-mark]').forEach(b=>b.onclick=()=>{let t=+b.dataset.mark;range(Math.max(0,t-1.25),Math.min(st.duration,t+1.25));seek(t);note('Acento visual seleccionado. Ajusta la intensidad en Mezcla.')});
- click('commitTake',()=>{let i=lab.versions.findIndex(v=>v.id===data.C?.id);if(i<=0){select('B');return note('La toma actual ya coincide con B.')}let n=copy(st);n.edits.push([21,30,i+10]);edit(n,'Toma incorporada a la mezcla')});
+ all('[data-mark]').forEach(b=>b.onclick=()=>{let time=+b.dataset.mark;range(Math.max(0,time-1.25),Math.min(st.duration,time+1.25));seek(time);note('Acento visual seleccionado. Ajusta la intensidad en Mezcla.')});
+ click('jeReport',()=>{
+  modal('Informe JEPA','<b>'+esc(t.method)+'</b><p>'+stamp+'</p>'+
+   '<p>'+esc(t.live?t.input:'Análisis previo de los instrumentos originales de la demo de 30 segundos.')+'.</p>'+
+   (t.live?'<p>'+t.layers.audio+' capas de audio · '+t.layers.video+' capas de vídeo · '+t.video_windows*8+' fotogramas. Región comparada de '+t.region[0].toFixed(2)+' a '+t.region[1].toFixed(2)+' s.</p>':'')+
+   (t.live?'<p>Ventanas nuevas · '+t.encoded.a+' de audio y '+t.encoded.v+' de vídeo. Reutilizadas en esta pestaña · '+(t.reused.a+t.reused.v)+'.</p>':'')+
+   '<table><tr><th>Toma</th><th>Afinidad</th>'+(t.video_windows&&t.live?'<th>Solo audio</th>':'')+'</tr>'+names.map((name,i)=>'<tr><td>'+esc(name)+'</td><td>'+t.scores[i].toFixed(5)+'</td>'+(t.video_windows&&t.live?'<td>'+t.audio_only_scores[i].toFixed(5)+'</td>':'')+'</tr>').join('')+'</table>'+
+   '<p>La puntuación estima la continuidad del sonido y, con vídeo, su relación con la imagen. El predictor se ajustó con secuencias sintéticas. La cifra no mide calidad artística.</p><button class="primary" id="saveReport">Descargar informe JSON</button>');
+  click('saveReport',()=>{let u=URL.createObjectURL(new Blob([JSON.stringify({...t,labels:names},null,2)],{type:'application/json'}));download(u,'musicgenia-jepa.json');setTimeout(()=>URL.revokeObjectURL(u),60000)})
+ });
+ click('jeAgain',LiveJepa.setup);
+ click('commitTake',()=>{
+  const i=lab.versions.findIndex(v=>v.id===data.C?.id);
+  if(i<=0){select('B');return note('La toma actual ya coincide con B.')}
+  edit(copy(lab.versions[i].state),'Toma incorporada a la mezcla')
+ });
  icons()
 }
 function take(i,hear){
- data.C=lab.versions[i];players.C=player(data.C.url);$('pickC').hidden=false;select('C');if(hear){pause();seek(Math.max(0,data.C.state.start-.8));play()}
+ if(players.C){players.C.onended=null;players.C.pause();players.C.removeAttribute('src');players.C.load()}
+ data.C=lab.versions[i];players.C=player(data.C.url);$('pickC').hidden=false;select('C');
+ if(hear){pause();seek(Math.max(0,(lab.start??data.C.state.start)-.8));play()}
  all('[data-take]').forEach(b=>b.classList.toggle('activeIcon',+b.dataset.take===i))
 }
-click('analyze',()=>job('Cargando el análisis JEPA',async()=>{lab=await post('lab',st);research();take(lab.report.best,false);note('Compara los tres cierres.')}));
-
+click('analyze',LiveJepa.setup);
 function direct(s){
  let a=[];
  if(/deshaz|deshacer|anterior|vuelve atras/.test(s))return ['undo'];
@@ -232,16 +259,25 @@ $('prompt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$(
 click('model',()=>modal('Órdenes rápidas','<p>El asistente web reconoce frases en español mediante reglas. Escribe una orden o combina varias.</p><p>«Haz una versión de 15 segundos y aclara la voz».<br>«Baja 3 dB del segundo 4 al 9».<br>«Haz un final más tenso».<br>«Recompón la selección».</p><p>Para interpretar peticiones con Granite, utiliza el estudio de escritorio.</p>'));
 function modal(title,html){if(busy)return;toggleShelf(false);txt('dialogtitle',title);$('content').innerHTML=html;icons();$('dialog').showModal()}
 function importDialog(){
- modal('Importar material','<form id="upload"><p>Tus archivos se procesan en esta pestaña. Exporta antes de cerrarla. Usa piezas de 5 a 60 s y audio de hasta 150 MB por archivo. Para sustituir música de una mezcla final, usa las pistas separadas o el estudio de escritorio.</p>'+
+ modal('Importar material','<form id="upload"><p>Abre una pieza de 5 a 60 s. Tus archivos se procesan aquí. Máximo de 150 MB por archivo de audio.</p>'+
  '<label>Vídeo o audio principal<input type="file" name="source" accept="audio/*,video/*"></label>'+
- '<label>Audio del vídeo<select name="mode"><option value="clean">Voz y ambiente sin música · conservar</option><option value="stems">Pistas separadas · ignorar audio del vídeo</option></select></label>'+
- '<details><summary>Pistas independientes opcionales</summary><p>Sustituyen las pistas equivalentes del original.</p>'+['voice','fx','track'].map((k,i)=>'<label>'+['Locución','Efectos','Música de referencia'][i]+'<input type="file" name="'+k+'" accept="audio/*"></label>').join('')+'</details>'+
+ '<label>Tratamiento del audio principal<select name="mode"><option value="clean">Conservar voz y ambiente</option><option value="music">Analizar como música</option><option value="stems">Ignorar y usar pistas separadas</option></select></label>'+
+ '<label>Música para el montaje · opcional<input type="file" name="track" accept="audio/*"></label>'+
+ '<details><summary>Comparar más canciones con JEPA</summary><p>Usa canciones de la misma duración que el vídeo. Las pistas cortas se completan con silencio.</p>'+
+ ['track2','track3'].map((k,i)=>'<label>Alternativa '+(i+1)+'<input type="file" name="'+k+'" accept="audio/*"></label>').join('')+'</details>'+
+ '<details><summary>Locución y efectos por separado</summary>'+['voice','fx'].map((k,i)=>'<label>'+['Locución','Efectos'][i]+'<input type="file" name="'+k+'" accept="audio/*"></label>').join('')+'</details>'+
  '<label>Carácter de la composición<select name="style">'+Object.keys(genres).map(k=>'<option value="'+k+'">'+genres[k]+'</option>').join('')+'</select></label>'+
  '<button class="primary">Abrir en el estudio</button></form>');
+ const formInputs=$('upload').elements;
+ formInputs.source.onchange=()=>{
+  const f=formInputs.source.files[0];
+  formInputs.mode.value=formInputs.track.files.length?'stems':f?.type.startsWith('audio/')?'music':'clean'
+ };
+ formInputs.track.onchange=()=>{if(formInputs.track.files.length)formInputs.mode.value='stems'};
  $('upload').onsubmit=async e=>{e.preventDefault();let form=new FormData(e.target);
  if(![...form.values()].some(f=>f.size>0)){e.target.querySelector('input').click();return}
  let p=await job('Importando y analizando el material',()=>post('upload',form));
- if(p){library.unshift(p);projects();await loadProject(p.key)}
+ if(p){library.unshift(p);projects();await loadProject(p.key);if(st?.key===p.key){tab('ai');if(p.noVoice)note('No se pudo leer el audio principal. Se conservará solo la imagen.')}}
  }
 }
 function engineDialog(){
@@ -251,7 +287,7 @@ function engineDialog(){
  (data.project.track?'<button class="outline" id="useTrack">'+icon('disc')+'Usar música importada</button>':'')+
  '<button class="primary" id="generate">'+icon('sparkles')+'Componer otra pista</button>'+
  '<p>La síntesis musical del navegador usa ritmo, armonía y timbres programados. La toma de ACE-Step se generó previamente en el estudio de escritorio.</p>');
- const change=(e,t,seed=51)=>edit({...st,engine:e,seed,energy:65,styleOverride:'',tempo:0,texture:'original',swing:0,edits:[],musicOff:false,solo:''},t);
+ const change=(e,t,seed=51)=>edit({...st,engine:e,trackKey:'track',seed,energy:65,styleOverride:'',tempo:0,texture:'original',swing:0,edits:[],musicOff:false,solo:''},t);
  if($('fast'))click('fast',()=>change('score','Composición restaurada'));
  if($('sample'))click('sample',async()=>{await change('ace','Toma de ACE-Step cargada');seek(0);play()});
  if($('useTrack'))click('useTrack',()=>change('track','Pista importada cargada'));
@@ -288,7 +324,7 @@ function compareDialog(){
  })
 }
 function help(){
- modal('Guía rápida','<p><b>1. Escucha.</b> Elige un proyecto o importa material. Pulsa espacio para reproducir. Arrastra el vinilo para buscar un instante o pulsa Vídeo para revisar el montaje. Alterna A y B a igual sonoridad.</p><p><b>2. Dirige.</b> Arrastra sobre las ondas para seleccionar una zona. Pulsa el icono de repetición y prueba «Sube 3 dB del segundo 4 al 9». Recomponer sustituye solo el tramo. Ctrl + Z deshace.</p><p><b>3. Compón.</b> Elige el estilo y la textura. Arrastra los mandos arriba o abajo y pulsa Componer. Guarda tu versión en Tomas.</p><p><b>4. Prueba los modelos.</b> En Vértice puedes elegir una toma ya generada con ACE-Step. JEPA muestra el análisis previo de tres cierres para cada demo de 30 s. La composición en vivo usa síntesis musical.</p><p><b>5. Entrega.</b> Exporta la versión que escuchas. Exporta tus archivos antes de cerrar esta pestaña. Las voces de ejemplo son sintéticas y el predictor es experimental. <a href="media/credits.md" download>Créditos</a>.</p><button class="primary" id="got">Entendido</button>');click('got',()=>$('dialog').close())
+ modal('Guía rápida','<p><b>1. Escucha.</b> Elige un proyecto o importa material. Pulsa espacio para reproducir. Arrastra el vinilo para buscar un instante o pulsa Vídeo para revisar el montaje. Alterna A y B a igual sonoridad.</p><p><b>2. Dirige.</b> Arrastra sobre las ondas para seleccionar una zona. Pulsa el icono de repetición y prueba «Sube 3 dB del segundo 4 al 9». Recomponer sustituye solo el tramo. Ctrl + Z deshace.</p><p><b>3. Compón.</b> Elige el estilo y la textura. Arrastra los mandos arriba o abajo y pulsa Componer. Guarda tu versión en Tomas.</p><p><b>4. Prueba los modelos.</b> En Vértice puedes elegir una toma ya generada con ACE-Step. JEPA analiza tus archivos con modelos descargados en el navegador. Si solo quieres probar la escucha, elige el análisis precalculado de una demo original de 30 s. La composición en vivo usa síntesis musical.</p><p><b>5. Entrega.</b> Exporta la versión que escuchas. Exporta tus archivos antes de cerrar esta pestaña. Las voces de ejemplo son sintéticas y el predictor es experimental. <a href="media/credits.md" download>Créditos</a>.</p><button class="primary" id="got">Entendido</button>');click('got',()=>$('dialog').close())
 }
 click('prev',()=>seek(0));click('play',()=>active?pause():play());click('monitor',()=>active?pause():play());click('loop',()=>{looping=!looping;$('loop').classList.toggle('activeIcon',looping);if(looping)seek(st.start)});
 click('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('monitor').requestFullscreen()}catch{note('Este navegador no permite ampliar el monitor.')}});

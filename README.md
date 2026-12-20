@@ -1,20 +1,29 @@
 # MusicGenia Studio
 
-[**Abrir la demo web**](https://gfriv.github.io/musicgenia-studio/) · [Vídeo de 10 s con sonido](https://gfriv.github.io/musicgenia-studio/demo.mp4) · [Plan de mejora](PLAN.md) · [Estudio de escritorio](desktop/README.md) · [Laboratorio JEPA](desktop/lab/JEPA.md) · [Créditos](docs/media/credits.md)
+[**Abrir la demo web**](https://gfriv.github.io/musicgenia-studio/) · [Vídeo de 10 s con sonido](https://gfriv.github.io/musicgenia-studio/demo.mp4) · [JEPA en la web](JEPA-WEB.md) · [Plan de mejora](PLAN.md) · [Estudio de escritorio](desktop/README.md) · [Laboratorio JEPA](desktop/lab/JEPA.md) · [Créditos](docs/media/credits.md)
 
 **MusicGenia Studio es un prototipo demostrativo de dirección musical para piezas audiovisuales.** Explora cómo adaptar una banda sonora cuando cambia el montaje de una campaña. El editor puede acortar un anuncio, dar espacio a la voz o ensayar un final distinto y escuchar cada decisión sobre la misma imagen.
 
 ![MusicGenia Studio con el monitor y las pistas de música, voz y efectos](estudio.png)
 
+## Probar JEPA con tu propio vídeo
+
+1. Pulsa **Importar**, selecciona un vídeo de 5 a 60 segundos y añade un WAV o MP3 en **Música para el montaje**. Elige si quieres conservar la voz y el ambiente originales. Para analizar la banda sonora que ya lleva el vídeo, usa **Analizar como música** sin añadir otra pista. En este modo la voz y la música del vídeo se analizan juntas.
+2. En **Comparar más canciones con JEPA** puedes añadir dos alternativas. Si solo aportas una canción, escucharás ese original y dos cambios de arreglo en la zona seleccionada. También puedes abrir un archivo de audio sin imagen.
+3. Pulsa **JEPA → Analizar ahora**. Elige vídeo y música o solo música. Revisa la descarga antes de iniciar. Los modelos requieren **1,56 GB** en conjunto, o **342 MB** para audio. El navegador verifica y conserva los bloques si dispone de espacio. La CPU de tu equipo hace el cálculo sin instalar programas ni contratar un servidor. La primera ejecución puede tardar varios minutos.
+4. Escucha las tres tomas. **Informe** muestra la comparación audiovisual y la estimación de solo audio. **Aplicar toma C** incorpora la versión elegida a B. Exporta antes de cerrar. Los resultados son experimentales.
+
+El [método y la prueba de paridad](JEPA-WEB.md) explican qué parte se calcula en directo. También hay una escucha precalculada para cada demo original, disponible sin descargar los modelos.
+
 ## De un anuncio de 30 segundos a una versión de 15
 
 1. **Escucha el original.** Abre **Proyectos → Vértice**. Pulsa **Espacio** para reproducir y cambia de **Plato 3D** a **Vídeo**. Alterna **A · Base** y **B · Estudio** sobre el mismo plano. A se mantiene fija para ese proyecto y duración. B recoge tus cambios.
-2. **Prueba los cierres antes de recomponer.** Con la composición original de 30 s, abre **JEPA → Comparar tres tomas**. Escucha **Actual**, **Ascendente** e **Íntima**. Pulsa una marca para revisar el movimiento. En **Comparar → Escucha a ciegas** puedes ocultar el orden. Para conservar una alternativa, pulsa **Aplicar toma C al montaje**. El cambio queda limitado a los segundos 21 a 30.
+2. **Prueba los cierres antes de recomponer.** Con la composición original de 30 s, abre **JEPA → Escuchar análisis precalculado**. Escucha **Actual**, **Ascendente** e **Íntima**. Pulsa una marca para revisar el movimiento. En **Comparar → Escucha a ciegas** puedes ocultar el orden. Para conservar una alternativa, pulsa **Aplicar toma C**. El cambio queda limitado a los segundos 21 a 30.
 3. **Guarda el montaje largo.** En **Tomas**, dale un nombre y pulsa **Guardar B**. Elige **15 s** junto al título. Arrastra sobre los fotogramas o las ondas, activa **Repetir selección** y pulsa **Recomponer**. Escucha ambos lados del empalme.
 4. **Deja sitio a la voz.** En **Asistente**, escribe «Baja 3 dB del segundo 4 al 9». En **Mezcla** ajusta **Bajo la voz** y pulsa **Aplicar**. Vuelve a comparar A y B. El monitor iguala la sonoridad para la escucha y la exportación conserva los niveles del montaje.
 5. **Entrega la versión elegida.** Desactiva los solos o silencios que hayas usado para revisar pistas. Selecciona A, B o C y pulsa **Exportar**. Escucha el resultado y comprueba la última palabra y el cierre musical.
 
-Si ya habías editado la demo, guarda tu toma antes de pulsar **Restaurar demo de 30 s** en JEPA. El catálogo también incluye **Extremadura** para turismo, **Impulso** para deporte, **El umbral** para tráiler y **Café Bruma** para radio. En esta última, **Asistente → Segunda voz** cambia la locución del eslogan.
+Si ya habías editado la demo, guarda tu toma antes de pulsar **Restaurar proyecto inicial** en Tomas. El catálogo también incluye **Extremadura** para turismo, **Impulso** para deporte, **El umbral** para tráiler y **Café Bruma** para radio. En esta última, **Asistente → Segunda voz** cambia la locución del eslogan.
 
 ## Cómo usar la mesa
 
@@ -40,7 +49,7 @@ Los mandos de **Música** se renderizaron con Blender Cycles. El [archivo de cre
 ## Importar, guardar y exportar
 
 - En **Importar**, usa vídeo o audio de al menos 5 s. Si dura más de 60 s, se trabaja con el primer minuto. El límite es de 150 MB por archivo que se decodifique como audio. Puedes aportar locución, efectos y música de referencia por separado.
-- Si el vídeo ya contiene música y tienes las pistas independientes, elige **Pistas separadas · ignorar audio del vídeo**. Para conservar voz y ambiente juntos usa **Voz y ambiente sin música · conservar**. Una mezcla final requiere separación previa para sustituir únicamente la música.
+- Si el vídeo ya contiene música y tienes las pistas independientes, elige **Ignorar y usar pistas separadas**. Para conservar voz y ambiente juntos usa **Conservar voz y ambiente**. Una mezcla final requiere separación previa para sustituir únicamente la música.
 - Los archivos propios se procesan en la pestaña. **Exporta antes de recargarla o cerrarla.** Las configuraciones de las demos se guardan en el almacenamiento local del navegador cuando está disponible. El alojamiento recibe las solicitudes de la página y de sus recursos públicos.
 - **Mezcla WAV** entrega audio estéreo de 16 bits a 48 kHz. El **ZIP** incluye la mezcla, las tres pistas, los ajustes y medidas en JSON y los créditos. **Vídeo** está disponible para proyectos con imagen. El navegador graba en tiempo real en MP4 o WebM, según sus capacidades. Mantén la pestaña visible. La duración puede variar unas décimas de segundo.
 
@@ -52,10 +61,10 @@ Los mandos de **Música** se renderizaron con Blender Cycles. El [archivo de cre
 | Material propio | Vídeo, audio y pistas separadas | También separación de una mezcla final con MRX |
 | Asistente | Reglas en español y entradas de hasta 500 caracteres | Reglas y propuestas opcionales con Granite |
 | ACE-Step 1.5 Turbo | Una toma ya generada para Vértice, accesible desde el selector de motor en **Música** | Generación local con los pesos descargados |
-| V-JEPA 2 y Audio-JEPA | Informes precalculados de los cinco ejemplos | Análisis de archivos nuevos y predictor entrenable |
+| V-JEPA 2 y Audio-JEPA | Inferencia en WebAssembly sobre material nuevo y cinco ejemplos precalculados | Análisis de archivos nuevos y predictor entrenable |
 | Entrega | WAV, ZIP y grabación MP4 o WebM | WAV, ZIP y MP4 mediante FFmpeg |
 
-**Qué mide JEPA.** Los [informes](docs/media/web-lab.json) corresponden a los instrumentales originales de 30 s antes de comprimirlos para la web. El predictor estima la continuidad musical y, cuando hay vídeo, el ajuste al movimiento. Las marcas son sugerencias para revisar por oído y por imagen. Si cambias la composición, deja de ofrecerse el análisis original.
+**Qué mide JEPA.** El análisis en vivo procesa la pista musical del montaje y los fotogramas de tu vídeo. Únicamente los [informes de ejemplo](docs/media/web-lab.json) corresponden a los instrumentales originales de 30 s antes de comprimirlos para la web. El predictor estima la continuidad musical y, cuando hay vídeo, el ajuste al movimiento. Las marcas son sugerencias para revisar por oído y por imagen. Al cambiar la composición, solicita un análisis nuevo.
 
 El predictor ligero se entrenó con 45 pares de secuencias sintéticas. Acertó 10 de 15 transiciones reservadas, frente a 6 de 15 sin imagen. Esta prueba técnica tiene un alcance limitado. El [método](desktop/lab/JEPA.md) y el [plan de mejora](PLAN.md) detallan cómo contrastarlo con preferencias de escucha, inteligibilidad y tiempo de edición.
 

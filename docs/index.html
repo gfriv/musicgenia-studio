@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MusicGenia Studio · Dirección musical</title><meta name="theme-color" content="#f5f2e9">
-<link rel="icon" href="web/mark.svg"><link rel="stylesheet" href="web/style.css?v=2.0">
-<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=2.0"></script><script defer src="web/browser.js?v=2.0"></script><script defer src="web/video.js"></script><script defer src="web/fflate.js"></script><script defer src="web/app.js?v=2.0"></script><script defer src="web/console.js?v=2.0"></script><script type="module" src="web/deck.js?v=2.0"></script></head>
+<link rel="icon" href="web/mark.svg"><link rel="stylesheet" href="web/style.css?v=3.0">
+<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=3.0"></script><script defer src="web/browser.js?v=3.0"></script><script defer src="web/video.js"></script><script defer src="web/fflate.js"></script><script defer src="web/jepa-ui.js?v=3.0"></script><script defer src="web/app.js?v=3.0"></script><script defer src="web/console.js?v=3.0"></script><script type="module" src="web/deck.js?v=3.0"></script></head>
 <body>
 <header>
  <div class="brand"><img alt="" src="web/mark.svg">MusicGenia <em>Studio</em></div>
@@ -43,7 +43,7 @@
    <div class="row"><button id="model" type="button" title="Ver órdenes disponibles">Ver ejemplos</button><span class="space"></span><button class="primary icon" id="send" title="Aplicar"><i data-lucide="send"></i></button></div></form>
   </div>
   <div class="pane" id="mixer" hidden><div id="sliders"></div><div class="row"><button id="resetMix" class="plain">Restaurar mezcla</button><span class="space"></span><button id="applyMix" class="primary">Aplicar</button></div></div>
-  <div class="pane" id="ai" hidden><div id="research"></div><button id="analyze" class="primary"><i data-lucide="scan-line"></i>Comparar tres tomas</button></div>
+  <div class="pane" id="ai" hidden><div id="research"></div><button id="analyze" class="primary"><i data-lucide="scan-line"></i>Analizar ahora</button></div>
  </aside>
  <section id="timeline">
   <div class="row timelineHead"><h2>Montaje</h2>
@@ -60,4 +60,12 @@
 </main>
 <footer><span id="status">Abriendo proyecto…</span><span class="space"></span><div id="stats"></div></footer>
 <dialog id="dialog"><div class="row"><h1 id="dialogtitle"></h1><span class="space"></span><button class="icon" id="close" title="Cerrar"><i data-lucide="x"></i></button></div><div id="content"></div></dialog>
+<dialog id="jeProgress" aria-labelledby="jeTitle">
+ <div class="eyebrow">JEPA · En este dispositivo</div>
+ <h2 id="jeTitle">Analizando el montaje</h2>
+ <b id="jeStage" role="status"></b>
+ <progress id="jeBar" max="36" aria-label="Capas procesadas"></progress>
+ <p id="jeNotice"></p>
+ <button id="jeStop" class="outline">Cancelar análisis</button>
+</dialog>
 <div id="toast" role="status" hidden></div></body></html>
