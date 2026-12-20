@@ -1,0 +1,21 @@
+{
+  "seed": 370137,
+  "train_sequences": 15,
+  "test_sequences": 5,
+  "training_pairs": 45,
+  "test_pairs": 15,
+  "ridge": 0.35,
+  "source": "synthetic-only, sequence-level split",
+  "a": {
+    "mean_cosine_next": 0.14971368683084768,
+    "mean_cosine_distractors": 0.03265657069998188,
+    "correct_among_three": 6
+  },
+  "av": {
+    "mean_cosine_next": 0.801049401731747,
+    "mean_cosine_distractors": -0.1838668336563597,
+    "correct_among_three": 10,
+    "mean_cosine_with_shuffled_video": -0.35468393564224243,
+    "mean_cosine_without_visual_embeddings": 0.6083704927977431
+  }
+}

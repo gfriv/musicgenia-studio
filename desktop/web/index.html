@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MusicGenia · Estudio</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/web/style.css"><script defer src="/web/lucide.js"></script><script defer src="/web/app.js"></script></head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 42 36" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M3 16v6m6-12v17m6-21v24m6-17v10m6-20v30m6-22v14m6-9v4"/></svg>MusicGenia</div>
+ <div class="crumb"><span>Estudio</span><i data-lucide="chevron-right"></i><b id="crumb">Vértice</b></div>
+ <span class="space"></span><span id="local"><em></em>Local · 0 €</span>
+ <button id="help" class="icon" title="Guía rápida" aria-label="Guía rápida"><i data-lucide="circle-help"></i></button>
+ <button id="export" class="lime"><i data-lucide="download"></i>Exportar</button>
+</header>
+<main>
+ <nav><div class="row"><h2>Proyectos</h2><span class="space"></span><span class="mono" id="count">05</span></div>
+ <div id="projects"></div>
+ <button id="import" class="outline"><i data-lucide="plus"></i>Importar material</button>
+ </nav>
+ <section id="screen">
+ <div class="row top"><div class="title"><h1 id="title">Vértice</h1><span id="genre">Automoción</span></div><div class="space"></div><div class="toggle" id="listen"><button id="pickA" title="Referencia con ajuste fijo">A <span>Base</span></button><button id="pickB" class="on">B <span>Estudio</span></button><button id="pickC" hidden>C <span>JEPA</span></button></div></div>
+ <div id="monitor"><video muted playsinline preload="auto" id="film" poster="/media/car.jpg"></video><div id="still"></div>
+ <div id="radioArt" hidden><div id="vinyl"></div><div><small>CUÑA RADIOFÓNICA</small><h1 id="audiotitle">Café Bruma</h1><canvas id="meter" width="360" height="62"></canvas></div></div>
+ <div id="busy" hidden><div class="loader"></div><b id="operation"></b><span id="elapsed"></span></div>
+ </div>
+ <div class="transport"><div id="clock"><b id="at">00:00.0</b> <span>/</span> <span id="length">00:30.0</span></div>
+ <div class="buttons"><button id="prev" class="icon" title="Inicio"><i data-lucide="skip-back"></i></button>
+ <button id="play" title="Reproducir o pausar · Espacio"><i data-lucide="play"></i></button>
+ <button id="loop" class="icon" title="Repetir selección"><i data-lucide="repeat-2"></i></button></div>
+ <div class="right"><button class="icon" id="volume" title="Silenciar monitor"><i data-lucide="volume-2"></i></button><input id="master" aria-label="Nivel de escucha" type="range" min="0" max="100" value="86"><button id="full" class="icon" title="Pantalla completa"><i data-lucide="maximize"></i></button></div>
+ </div>
+ </section>
+ <aside>
+ <div class="row"><h2><i data-lucide="audio-lines"></i>Dirección musical</h2><span class="space"></span><button id="undo" class="icon" title="Deshacer · Ctrl Z"><i data-lucide="undo-2"></i></button></div>
+ <div class="tabs"><button class="current" data-tab="direct">Asistente</button><button data-tab="mixer">Mezcla</button><button data-tab="ai">JEPA</button></div>
+ <div class="pane" id="direct">
+  <div class="musical"><div class="row"><span class="eyebrow">MOTOR MUSICAL</span><span class="space"></span><button id="openEngine">Cambiar <i data-lucide="chevron-right"></i></button></div><div id="engineName">Composición rápida</div></div>
+  <div class="chips" id="chips"></div>
+  <div id="reply" aria-live="polite">Selecciona un tramo para dirigir la música o prueba una de las sugerencias.</div>
+  <form id="chat"><textarea id="prompt" rows="2" placeholder="¿Qué quieres cambiar?" aria-label="Petición al asistente" maxlength="500"></textarea>
+   <div class="row"><button id="model" type="button" title="Alternar entre órdenes directas e IBM Granite"><i data-lucide="zap"></i><span>Directo</span><i data-lucide="chevrons-up-down"></i></button><span class="space"></span><button class="lime icon" id="send" title="Aplicar"><i data-lucide="arrow-up"></i></button></div>
+  </form>
+ </div>
+ <div class="pane" id="mixer" hidden><div id="sliders"></div><button id="applyMix" class="lime">Aplicar mezcla</button><button id="resetMix" class="plain">Restaurar proyecto</button></div>
+ <div class="pane" id="ai" hidden><div id="research"></div><button id="analyze" class="lime"><i data-lucide="scan-line"></i>Comparar tres tomas</button></div>
+ </aside>
+ <section id="timeline">
+ <div class="row timelineHead"><h2><i data-lucide="layers-3"></i>Montaje</h2><span id="format" class="mono">48 kHz · ESTÉREO</span><span class="space"></span>
+ <div id="selection"><i data-lucide="scan"></i><input id="in" type="number" step=".1" min="0" aria-label="Inicio de selección">–<input id="out" type="number" step=".1" min="0" aria-label="Final de selección">s</div>
+ <button class="outline" id="rework" title="Recomponer solo dentro de la selección"><i data-lucide="refresh-cw"></i>Recomponer</button>
+ <button id="compare" class="outline"><i data-lucide="chart-no-axes-column"></i>Comparar</button></div>
+ <div id="tracks"><div id="names"><span></span></div><div id="editor"><div id="ruler"></div><canvas id="waves"></canvas><div id="region"></div><div id="head"></div></div></div>
+ </section>
+</main>
+<footer><span id="status">Abriendo proyecto…</span><span class="space"></span><div id="stats"></div></footer>
+<dialog id="dialog"><div class="row"><h1 id="dialogtitle"></h1><span class="space"></span><button class="icon" id="close" title="Cerrar"><i data-lucide="x"></i></button></div><div id="content"></div></dialog>
+<div id="toast" hidden></div></body></html>

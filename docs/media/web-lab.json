@@ -1,0 +1,152 @@
+{
+  "car": {
+    "report": {
+      "backend": "numpy",
+      "best": 1,
+      "details": "Predicción del siguiente vector musical en ventanas de 2,5 s. Ajuste con secuencias sintéticas. La puntuación compara continuidad y movimiento visual. No mide calidad artística.",
+      "emphasis": [
+        3.438,
+        10.312,
+        20.938
+      ],
+      "encoders": {
+        "audio": true,
+        "video": true
+      },
+      "method": "V-JEPA 2 ViT-L + Audio-JEPA-base + predictor audiovisual",
+      "real": true,
+      "scores": [
+        0.54247,
+        0.5448205,
+        0.543256
+      ],
+      "seconds": {
+        "audio_encoder": 6.596,
+        "decode": 2.388,
+        "total": 27.403,
+        "video_encoder": 18.337
+      },
+      "video_windows": 12,
+      "windows": 12
+    }
+  },
+  "radio": {
+    "report": {
+      "backend": "numpy",
+      "best": 2,
+      "details": "Predicción del siguiente vector musical en ventanas de 2,5 s. Ajuste con secuencias sintéticas. La puntuación compara continuidad. No mide calidad artística. Empate aproximado, conviene escuchar las tres pistas.",
+      "emphasis": [],
+      "encoders": {
+        "audio": true,
+        "video": false
+      },
+      "method": "Audio-JEPA-base + predictor temporal",
+      "real": true,
+      "scores": [
+        0.5607957,
+        0.5604312,
+        0.5612946
+      ],
+      "seconds": {
+        "audio_encoder": 5.444,
+        "decode": 0.37,
+        "total": 5.848
+      },
+      "video_windows": 0,
+      "windows": 12
+    }
+  },
+  "travel": {
+    "report": {
+      "backend": "numpy",
+      "best": 1,
+      "details": "Predicción del siguiente vector musical en ventanas de 2,5 s. Ajuste con secuencias sintéticas. La puntuación compara continuidad y movimiento visual. No mide calidad artística. Empate aproximado, conviene escuchar las tres pistas.",
+      "emphasis": [
+        11.875,
+        21.875,
+        25.625
+      ],
+      "encoders": {
+        "audio": true,
+        "video": true
+      },
+      "method": "V-JEPA 2 ViT-L + Audio-JEPA-base + predictor audiovisual",
+      "real": true,
+      "scores": [
+        0.4967342,
+        0.4972779,
+        0.4956973
+      ],
+      "seconds": {
+        "audio_encoder": 5.542,
+        "decode": 3.388,
+        "total": 26.762,
+        "video_encoder": 17.732
+      },
+      "video_windows": 12,
+      "windows": 12
+    }
+  },
+  "sport": {
+    "report": {
+      "backend": "numpy",
+      "best": 1,
+      "details": "Predicción del siguiente vector musical en ventanas de 2,5 s. Ajuste con secuencias sintéticas. La puntuación compara continuidad y movimiento visual. No mide calidad artística. Empate aproximado, conviene escuchar las tres pistas.",
+      "emphasis": [
+        4.375,
+        14.375,
+        18.438
+      ],
+      "encoders": {
+        "audio": true,
+        "video": true
+      },
+      "method": "V-JEPA 2 ViT-L + Audio-JEPA-base + predictor audiovisual",
+      "real": true,
+      "scores": [
+        0.5325463,
+        0.5330802,
+        0.5324566
+      ],
+      "seconds": {
+        "audio_encoder": 5.255,
+        "decode": 3.361,
+        "total": 27.883,
+        "video_encoder": 19.096
+      },
+      "video_windows": 12,
+      "windows": 12
+    }
+  },
+  "trailer": {
+    "report": {
+      "backend": "numpy",
+      "best": 2,
+      "details": "Predicción del siguiente vector musical en ventanas de 2,5 s. Ajuste con secuencias sintéticas. La puntuación compara continuidad y movimiento visual. No mide calidad artística. Empate aproximado, conviene escuchar las tres pistas.",
+      "emphasis": [
+        3.438,
+        8.125,
+        16.562
+      ],
+      "encoders": {
+        "audio": true,
+        "video": true
+      },
+      "method": "V-JEPA 2 ViT-L + Audio-JEPA-base + predictor audiovisual",
+      "real": true,
+      "scores": [
+        0.563139,
+        0.5623935,
+        0.5632805
+      ],
+      "seconds": {
+        "audio_encoder": 6.971,
+        "decode": 2.896,
+        "total": 32.614,
+        "video_encoder": 22.596
+      },
+      "video_windows": 12,
+      "windows": 12
+    }
+  }
+}
