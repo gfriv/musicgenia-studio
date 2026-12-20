@@ -27,7 +27,7 @@ click('redo',redo);
 function resizeCut(n,d){
  const from=n.duration;
  n.cuts??={};
- n.cuts[from]={start:n.start,end:n.end,edits:copy(n.edits),automation:copy(n.automation),markers:copy(n.markers||[])};
+ n.cuts[from]={start:n.start,end:n.end,edits:copy(n.edits),automation:copy(n.automation),markers:copy(n.markers||[]),padHits:copy(n.padHits||[])};
  let prev=n.cuts[d];
  if(prev){Object.assign(n,copy(prev))}
  else{
@@ -37,6 +37,7 @@ function resizeCut(n,d){
    const out=[];if(a<keep)out.push([a,Math.min(b,keep),v]);if(b>tail)out.push([Math.max(tail,a)-from+d,b-from+d,v]);return out;
   });
   const point=t=>t<keep?t:t>=tail?t-from+d:null;
+  n.padHits=(n.padHits||[]).map(h=>({...h,time:point(h.time)})).filter(h=>h.time!=null);
   n.markers=(n.markers||[]).map(point).filter(t=>t!=null);
   n.edits=from>d?projectZones(n.edits).filter(x=>x[2]<10):[];
   n.automation=from>d?projectZones(n.automation):[];
@@ -93,23 +94,27 @@ function strip(){
  const id=[p.key,st.duration,w].join(':');
  if(framesKey!==id){
   framesKey=id;box.innerHTML='';box.className='';
-  if(p.video&&p.mode==='demo'){
+  if(p.video&&(p.mode==='demo'||p.key==='azotea')){
    for(let j=0;j<n;j++){
     const t=StudioWeb.time((j+.5)*st.duration/n,st.duration,p.duration);
     const frame=document.createElement('span');frame.style.backgroundImage='url(media/'+p.key+'-strip.jpg)';
-    frame.style.backgroundPosition=(Math.min(29,Math.floor(t))*100/29)+'% 50%';box.append(frame)
+    if(p.key==='azotea'){
+     frame.style.backgroundSize='3200% auto';frame.style.backgroundPosition=(Math.min(31,Math.floor(t*2))*100/31)+'% 43%';
+    }else frame.style.backgroundPosition=(Math.min(29,Math.floor(t))*100/29)+'% 50%';box.append(frame)
    }
   }else if(p.video){
    box.className='localfilm';
    const thumb=document.createElement('video');thumb.muted=true;thumb.playsInline=true;thumb.preload='auto';
    let j=0;
    const advance=()=>{if(framesKey!==id||j>=n){thumb.removeAttribute('src');thumb.load();return}thumb.currentTime=StudioWeb.time((j+.5)*st.duration/n,st.duration,p.duration)};
-   thumb.onloadedmetadata=advance;thumb.onseeked=()=>{if(framesKey!==id)return;let c=document.createElement('canvas');c.width=150;c.height=84;c.getContext('2d').drawImage(thumb,0,0,150,84);box.append(c);j++;advance()};thumb.src=p.source
+   thumb.onloadedmetadata=advance;thumb.onseeked=()=>{if(framesKey!==id)return;let c=document.createElement('canvas');c.height=110;c.width=Math.round(110*thumb.videoWidth/thumb.videoHeight);c.getContext('2d').drawImage(thumb,0,0,c.width,c.height);box.append(c);j++;advance()};thumb.src=p.source
   }else{
    box.className='radioLane';box.innerHTML='<span>'+esc(p.title)+' &nbsp; / &nbsp; '+st.duration+' s</span>'
   }
  }
  $('flags').innerHTML=(st.markers||[]).map((t,i)=>'<button data-time="'+t+'" style="left:'+(100*t/st.duration)+'%" title="Ir a '+t+' s · doble clic para quitar">'+(i+1)+'</button>').join('');
+ $('flags').insertAdjacentHTML('beforeend',(st.padHits||[]).map((a,i)=>'<button data-cue="'+i+'" style="left:'+100*a.time/st.duration+'%" title="Editar acento">'+Ritmo.label(a.kind)+'</button>').join(''));
+ all('[data-cue]').forEach(b=>b.onclick=()=>{seek(st.padHits[+b.dataset.cue].time);Ritmo.cues()});
  all('[data-time]').forEach(b=>{b.onclick=()=>seek(+b.dataset.time);b.ondblclick=()=>addMarker(+b.dataset.time)})
 }
 function addMarker(val=now){
@@ -124,8 +129,8 @@ function takes(){
  if(!st)return;
  const key='takes-'+st.key;
  const arr=saved[key]??getStore(key,[]);
- const save=()=>{saved[key]=arr;if(titles[st.key])store(key,arr)};
- modal('Tomas de '+data.project.title,'<p>Guarda los ajustes del montaje B o de la propuesta C. '+(titles[st.key]?'Se conservarán en este navegador.':'Disponible hasta cerrar esta pestaña.')+'</p>'+
+ const save=()=>{saved[key]=arr;if(titles[st.key]||st.key==='azotea')store(key,arr)};
+ modal('Tomas de '+data.project.title,'<p>Guarda los ajustes del montaje B o de la propuesta C. '+((titles[st.key]||st.key==='azotea')?'Se conservarán en este navegador.':'Disponible hasta cerrar esta pestaña.')+'</p>'+
  '<form class="row" id="takeName"><input id="newName" required maxlength="38" placeholder="Nombre de la toma" value="Toma '+(arr.length+1)+'"><button class="primary">Guardar '+(which==='C'?'C':'B')+'</button></form>'+
  arr.map(({title,s},i)=>'<div class="row takeLine"><button class="outline" data-loadtake="'+i+'">'+icon('disc-3')+esc(title)+' · '+s.duration+' s</button><button class="icon" title="Eliminar toma" data-remtake="'+i+'">'+icon('trash-2')+'</button></div>').join('')+'<button class="plain" id="resetAll">Restaurar proyecto inicial</button>');
  $('takeName').onsubmit=e=>{e.preventDefault();if(arr.length>=12){$('newName').setCustomValidity('Hay doce tomas. Elimina una para guardar otra.');$('newName').reportValidity();return}arr.unshift({title:$('newName').value.trim()||'Toma',s:copy(which==='C'?data.C.state:st)});save();takes()};
@@ -134,4 +139,4 @@ function takes(){
  click('resetAll',reset)
 }
 click('saves',takes);
-projects();icons();tick();loadProject('car');
+projects();icons();tick();

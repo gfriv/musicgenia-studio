@@ -1,4 +1,8 @@
-# MusicGenia · Fuentes de las cuatro películas de muestra
+# MusicGenia · Fuentes de los montajes
+
+La pieza vertical [Azotea Club](ritmo-credits.md) tiene créditos independientes.
+
+## Cuatro películas de 30 segundos
 
 Los cuatro montajes se crearon para probar la sincronización de música y voz con imagen. Cada vídeo dura 30 segundos, a 25 fotogramas por segundo y 848 × 478 píxeles. Los archivos MP4 se entregan sin audio. Los títulos corresponden a piezas de demostración independientes.
 

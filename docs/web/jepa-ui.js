@@ -2,7 +2,7 @@
    sample arrays, never a file path or a user-supplied network location. */
 const LiveJepa=(()=>{
  // Bounded, tab-only cache of latent vectors. No user-derived data in IndexedDB.
- let vectors=new Map();
+ let vectors=new Map(),runState=null,pending=null;
  const modelSize=bytes=>bytes>=1e9?(bytes/1e9).toFixed(2).replace('.',',')+' GB':Math.ceil(bytes/1e6)+' MB';
  function call(args,signal,notify=()=>{}){
   return new Promise((resolve,reject)=>{
@@ -38,14 +38,14 @@ const LiveJepa=(()=>{
    try{begin()}catch{bad()}
   })
  }
- async function frames(signal){
+ async function frames(signal,st,data){
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
   const c=document.createElement('canvas');c.width=c.height=80;
   const g=c.getContext('2d',{willReadFrequently:true});
   const rgb=[],starts=[],d=st.duration,count=Math.ceil(d/2.5);
   try{
    await waitMedia(v,'loadeddata',signal,()=>{v.src=data.B.video});
-   const side=Math.min(v.videoWidth,v.videoHeight);
+   const box=Ritmo.windowRect(v,st.caption),side=Math.min(box.w,box.h);
    if(!side)throw Error('Vídeo sin imagen.');
    for(let i=0;i<count;i++){
     const start=i*(d-2.5)/(count-1),pixels=new Uint8Array(8*80*80*3);
@@ -53,7 +53,7 @@ const LiveJepa=(()=>{
     for(let j=0;j<8;j++){
      const target=StudioWeb.time(start+(j+.5)*2.5/8,d,data.project.duration);
      await waitMedia(v,'seeked',signal,()=>{v.currentTime=Math.max(0,Math.min(v.duration-.01,target))});
-     g.drawImage(v,(v.videoWidth-side)/2,(v.videoHeight-side)/2,side,side,0,0,80,80);
+     g.drawImage(v,box.x+(box.w-side)/2,box.y+(box.h-side)/2,side,side,0,0,80,80);
      const rgba=g.getImageData(0,0,80,80).data;
      for(let q=0,r=j*80*80*3;q<rgba.length;q+=4){pixels[r++]=rgba[q];pixels[r++]=rgba[q+1];pixels[r++]=rgba[q+2]}
      txt('jeStage','Leyendo vídeo · '+(8*i+j+1)+' de '+8*count+' fotogramas')
@@ -65,6 +65,7 @@ const LiveJepa=(()=>{
  }
  function setup(){
   if(!st||busy)return;
+  if(runState){showProgress();return}
   pause();
   const p=data.project,video=p.video,alts=p.files?.track2||p.files?.track3;
   const current=st.engine==='track'?p.trackNames?.[st.trackKey||'track']:'Música de la mesa';
@@ -92,39 +93,76 @@ const LiveJepa=(()=>{
   erase.onclick=()=>{if(!erase.dataset.confirm){erase.dataset.confirm='yes';erase.textContent='Confirmar borrado de la caché JEPA';return}button.disabled=true;erase.hidden=true;check('clear')};
   button.onclick=()=>run(av());check('info')
  }
- function run(av){
-  return job('Análisis JEPA',async()=>{
+ function showProgress(){
+  if(runState&&!$('jeProgress').open)$('jeProgress').show()
+ }
+ function panel(){
+  const r=$('research');
+  if(runState){
+   r.innerHTML='<b>Analizando '+esc(runState.title)+'</b><p>Puedes seguir editando o cambiar de proyecto. El análisis conservará la versión inicial.</p><button class="outline" id="showJE">Ver progreso</button>';
+   $('analyze').hidden=true;click('showJE',showProgress);return true
+  }
+  if(pending&&pending.state.key===st.key){
+   $('analyze').hidden=true;
+   r.innerHTML='<b>Análisis disponible · '+pending.state.duration+' s</b><p>El montaje ha cambiado. Recupera la versión analizada para comparar las tres tomas. Podrás deshacerlo.</p><button class="primary" id="recoverJE">Abrir versión analizada</button><button class="plain" id="discardJE">Descartar análisis</button>';
+   click('recoverJE',async()=>{
+    const old=pending;
+    await edit(copy(old.state),'Versión del análisis recuperada');
+    if(old===pending&&old.state.key===st.key&&old.state.duration===st.duration){pending=null;present(old.result)}
+   });
+   click('discardJE',()=>{dropPending();research()});
+   return true
+  }
+  return false
+ }
+ function dropPending(){
+  pending?.result.versions.forEach(v=>URL.revokeObjectURL(v.url));pending=null;
+  $('toAI').classList.remove('ready')
+ }
+ function present(result){
+  lab=result;StudioWeb.keepLive(lab.versions);research();
+  if(!active&&!busy)take(lab.report.best,false);
+  $('toAI').classList.add('ready')
+ }
+ async function run(av){
+   if(runState)return;
+   $('dialog').close();
+   const state=copy(st),snapshot=data;
+   runState={title:data.project.title};
+   $('toAI').classList.add('working');research();
    const control=new AbortController(),signal=control.signal;
    const overlay=$('jeProgress'),bar=$('jeBar');
    $('jeStop').onclick=()=>control.abort();
    overlay.oncancel=e=>{e.preventDefault();control.abort()};
    txt('jeNotice','Los archivos se procesan en esta pestaña.');txt('jeStage','Preparando las tres tomas');
-   bar.removeAttribute('value');overlay.showModal();
+   bar.removeAttribute('value');showProgress();$('minJE').onclick=()=>overlay.close();
    const begin=performance.now();let candidates,success=false;
    try{
     await new Promise(resolve=>setTimeout(resolve,35));
-    candidates=await StudioWeb.liveTakes();
+    candidates=await StudioWeb.liveTakes(state,snapshot);
     signal.throwIfAborted();
-    const images=av?await frames(signal):{};
+    const images=av?await frames(signal,state,snapshot):{};
     const songs=candidates.versions.map(v=>v.stems[0].map(ch=>ch.slice()));
     const report=await call({type:'run',songs,vectors,...images},signal,m=>{
      if(m.type==='notice')txt('jeNotice',m.label);
      else{txt('jeStage',m.label);bar.max=m.total;bar.value=m.n}
     });
     report.seconds.wall=(performance.now()-begin)/1000;
-    report.region=[candidates.start,candidates.end];report.duration=st.duration;
-    lab={...candidates,report};
-    StudioWeb.keepLive(lab.versions);success=true;research();take(report.best,false);
-    note('Análisis completado en este navegador. Pulsa una toma para escucharla.')
+    report.region=[candidates.start,candidates.end];report.duration=state.duration;
+    const result={...candidates,report};
+    success=true;runState=null;
+    if(snapshot===data&&!busy){
+     present(result);note('Análisis completo. Escucha las propuestas en JEPA.')
+    }else{
+     dropPending();pending={state,result};$('toAI').classList.add('ready');
+     note('JEPA listo para '+snapshot.project.title+'. El montaje actual se conserva.')
+    }
    }catch(e){
     if(candidates&&!success)candidates.versions.forEach(v=>URL.revokeObjectURL(v.url));
-    if(!signal.aborted){
-     $('research').innerHTML='<b>El análisis no se completó</b><p>'+esc(e.message)+'</p><p>Puedes reintentarlo. Las capas ya verificadas se reutilizarán si siguen en caché.</p>';
-     $('analyze').hidden=false
-    }
-    throw e
-   }finally{overlay.close()}
-  })
+    note(signal.aborted?'Análisis cancelado. Se conservan las capas verificadas.':e.message)
+   }finally{
+    overlay.close();runState=null;$('toAI').classList.remove('working');research()
+   }
  }
- return {setup}
+ return {setup,panel}
 })();

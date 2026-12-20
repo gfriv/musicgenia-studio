@@ -10,9 +10,12 @@ Imaginemos que el nombre del producto cae justo donde habría que cortar. La mel
 
 | Área | Qué cambia para quien edita |
 |---|---|
-| Mesa de trabajo | La mesa en marfil y azul cobalto alterna entre **Plato 3D** y **Vídeo** o **Portada**. El [tocadiscos WebGL](docs/web/deck.js) admite dos ángulos, movimiento reducido y una imagen fija si falla la inicialización. Una vuelta del vinilo permite recorrer 1,8 segundos de audio en ambos sentidos. Los [mandos de Música](artwork/mgknob.py) se renderizaron con Blender Cycles. |
+| Secuencia | Revisión de fotogramas contiguos, forma de onda ampliada, desplazamiento musical en pasos de 40 ms y detección de pulsos y cortes. El encuadre social y el rótulo se conservan al exportar. |
+| Teclas | Tres fuentes musicales, prueba a ciegas con sonoridad igualada y cuatro gestos que modifican la pista de música de forma reversible. |
+| Dirección musical | [Dos modelos de lenguaje opcionales](DIRECTORES.md) interpretan órdenes en el navegador. Las reglas locales están disponibles sin descargar pesos. |
+| Mesa de trabajo | El modo Estudio alterna entre **Plato 3D** y **Vídeo** o **Portada**. El [tocadiscos WebGL](docs/web/deck.js) admite dos ángulos, movimiento reducido y una imagen fija si falla la inicialización. Una vuelta del vinilo permite recorrer 1,8 segundos de audio en ambos sentidos. Los [mandos de Música](artwork/mgknob.py) se renderizaron con Blender Cycles. |
 | Montaje | La tira de fotogramas, las marcas y el imán ayudan a delimitar una selección desde 0,25 s. Las demos ofrecen cortes de 6, 10, 15 y 30 s. Cada duración conserva la selección, las marcas, los arreglos y los niveles por zonas. Los controles generales se comparten. |
-| Mezcla | **S** aísla una pista y **M** la silencia. Música, voz y efectos admiten ganancias independientes. Hay reducción bajo la voz, cambios de nivel en la selección y fundidos musicales de hasta 5 s. |
+| Mezcla | **S** aísla una pista y **M** la silencia. Música, voz y efectos admiten ganancias independientes. Hay reducción bajo la voz, calidez, amplitud estéreo, cambios de nivel en la selección y fundidos musicales de hasta 5 s. |
 | Composición | El [motor musical](docs/web/score.js) permite elegir estilo y textura, fijar el tempo entre 60 y 180 BPM, ajustar la energía del 0 al 100 % y variar el *swing* del 0 al 60 %. |
 | Comparación | A mantiene una referencia estable por proyecto y duración. B contiene el montaje. C permite escuchar un cierre alternativo antes de incorporarlo. **Tomas** guarda hasta 12 configuraciones por proyecto. Con material importado se conservan durante la sesión de la pestaña. |
 

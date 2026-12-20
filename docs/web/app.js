@@ -1,10 +1,10 @@
 'use strict';
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)], icon=n=>'<i data-lucide="'+n+'"></i>', icons=()=>lucide.createIcons(), click=(id,fn)=>$(id).onclick=fn, txt=(id,v)=>$(id).textContent=v, esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'), clamp=(v,l,h)=>Math.max(l,Math.min(v,h)), copy=x=>JSON.parse(JSON.stringify(x));
-const titles={car:'Vértice',travel:'Extremadura',sport:'Impulso',radio:'Café Bruma',trailer:'El umbral'},genres={car:'Automoción',travel:'Turismo',sport:'Deporte',radio:'Radio',trailer:'Tráiler'}, colors=['#2440c6','#b34a2c','#187468'], tracks=['music','voice','fx'], labels=['Música','Voz','Efectos'], video=$('film');
+const titles={car:'Vértice',travel:'Extremadura',sport:'Impulso',radio:'Café Bruma',trailer:'El umbral'},genres={car:'Automoción',travel:'Turismo',sport:'Deporte',radio:'Radio',trailer:'Tráiler'}, colors=['#ff663d','#f6e764','#74d3ca'], tracks=['music','voice','fx'], labels=['Música','Voz','Efectos'], video=$('film');
 const getStore=(k,d)=>{try{return JSON.parse(localStorage.getItem('MG-'+k))||d}catch{return d}}, store=(k,v)=>{try{localStorage.setItem('MG-'+k,JSON.stringify(v))}catch{}};
 let library=Object.keys(titles).map(key=>({key,title:titles[key],style:key,duration:30,mode:'demo',video:key!=='radio'}));
-let redoStack=[],onDeck=true,snapping=false,draftMix={},session={}, history=[], st, data, lab, which='B', audio, players={}, active=false,busy=false,now=0,looping=false,muted=false,toastTimer,waiting=0,started=Date.now(),waited=0,lastTime=0;
-function note(msg){txt('toast',msg);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,5400)}
+let redoStack=[],onDeck=false,snapping=false,draftMix={},session={}, history=[], st, data, lab, which='B', audio, players={}, active=false,busy=false,now=0,looping=false,muted=false,toastTimer,waiting=0,started=Date.now(),waited=0,lastTime=0;
+function note(msg){txt('toast',msg);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2650)}
 async function post(name,obj){
  if(name==='render')return StudioWeb.render(obj);
  if(name==='lab')return StudioWeb.labReport();
@@ -12,38 +12,38 @@ async function post(name,obj){
  throw Error('Acción no disponible');
 }
 async function job(label,fn){
- if(busy)return;busy=true;pause();$('busy').hidden=false;txt('operation',label);txt('elapsed','En este equipo');$('dialog').close();
+ if(busy)return;busy=true;document.body.setAttribute('aria-busy','true');pause();$('busy').hidden=false;txt('operation',label);txt('elapsed','En este equipo');$('dialog').close();
  const begin=Date.now(), timer=setInterval(()=>txt('elapsed','En este equipo · '+Math.floor((Date.now()-begin)/1000)+' s'),500);
- try{return await fn()}catch(e){note(e.message);console.warn(e.message)}finally{waited+=Date.now()-begin;clearInterval(timer);busy=false;$('busy').hidden=true;if(st)showStats()}
+ try{return await fn()}catch(e){note(e.message);console.warn(e.message)}finally{waited+=Date.now()-begin;clearInterval(timer);busy=false;document.body.removeAttribute('aria-busy');$('busy').hidden=true;if(st)showStats()}
 }
 function projects(){
- $('projects').innerHTML=library.map(p=>'<button data-proj="'+p.key+'" class="'+(p.key===(st?.key||'car')?'active':'')+'">'+(p.video&&p.mode==='demo'?'<img alt="" class="thumb" src="'+('media/'+p.key+'.jpg')+'">':'<div class="thumb soundthumb"></div>')+'<div class="projectText"><b>'+esc(p.title)+'</b><span>'+genres[p.style]+' · '+p.duration+' s</span></div></button>').join('');
+ $('projects').innerHTML=library.map(p=>'<button data-proj="'+p.key+'" class="'+(p.key===(st?.key||'car')?'active':'')+'">'+(p.video&&(p.mode==='demo'||p.key==='azotea')?'<img alt="" class="thumb" src="'+('media/'+p.key+'.jpg')+'">':'<div class="thumb soundthumb"></div>')+'<div class="projectText"><b>'+esc(p.title)+'</b><span>'+genres[p.style]+' · '+p.duration+' s</span></div></button>').join('');
  txt('count',String(library.length).padStart(2,'0'));all('[data-proj]').forEach(b=>b.onclick=()=>{toggleShelf(false);loadProject(b.dataset.proj)})
 }
 function snapshot(){return {st:copy(st),history:history.slice(-15),redo:redoStack.slice(-15)}}
-function remember(){session[st.key]=snapshot();if(titles[st.key])store(st.key,session[st.key])}
+function remember(){session[st.key]=snapshot();if(titles[st.key]||st.key==='azotea')store(st.key,session[st.key])}
 async function loadProject(key){
  if(busy)return;
  let prev=session[key]||getStore(key,{});started=Date.now();waited=0;
- await job('Preparando pistas',async()=>{let r=await post('render',prev.st||{key}); history=prev.history||[];redoStack=prev.redo||[];now=0;looping=false;$('loop').classList.remove('activeIcon');setState(r,true);tab('compose');
+ await job('Preparando pistas',async()=>{let r=await post('render',prev.st||Ritmo.initial(key)); history=prev.history||[];redoStack=prev.redo||[];now=0;looping=false;$('loop').classList.remove('activeIcon');setState(r,true);tab('compose');Ritmo.opened();
  txt('reply',r.project.separated?'MRX ha separado el audio. Revisa voz y efectos en Exportar.':r.project.mode!=='demo'?'Material local preparado. '+(r.project.original>60?'Trabajas con los primeros 60 segundos.':'Selecciona un tramo para recomponer.'):hints[key]);});
 }
 const hints={car:'Prueba «Versión de 15 s» y compara cómo termina el motivo de marca.',travel:'Selecciona el paso a la ciudad en la línea de tiempo y cambia la intensidad.',radio:'Cambia la toma del eslogan y escucha cómo se adapta la música bajo la voz.',sport:'Marca el tramo de la caída y haz que la música crezca justo ahí.',trailer:'Cambia el desenlace sin tocar la música del comienzo.'}
 function setState(r,isNew=false){
- data=r;st=copy(r.B.state);lab=null;
- const p=r.project;txt('title',p.title);txt('genre',genres[p.style]+'  /  '+(p.video?'Vídeo':'Audio'));txt('audiotitle',p.title);txt('length',format(st.duration));$('undo').disabled=!history.length;$('redo').disabled=!redoStack.length;draftMix={};
+ data=r;which='B';st=copy(r.B.state);lab=null;
+ const p=r.project;txt('title',p.title);txt('genre',(p.key==='azotea'?'Redes':genres[p.style])+'  /  '+(p.video?'Vídeo':'Audio'));txt('audiotitle',p.title);txt('length',format(st.duration));$('undo').disabled=!history.length;$('redo').disabled=!redoStack.length;draftMix={};
  const next=r.B.video||'';if(next!==video.getAttribute('src')){
-  video.pause();if(p.mode==='demo'&&p.video)video.poster='media/'+p.key+'.jpg';else video.removeAttribute('poster');
+  video.pause();if((p.mode==='demo'||p.key==='azotea')&&p.video)video.poster='media/'+p.key+'.jpg';else video.removeAttribute('poster');
   if(next)video.src=next;else video.removeAttribute('src');video.load();
  }
- if(isNew&&p.mode!=='demo')onDeck=!next;
+ if(isNew)onDeck=!next&&document.body.dataset.mode==='studio';
  displayView();
  if(now>=st.duration-.04)now=0;
  for(const old of Object.values(players)){old.onended=null;old.pause();old.removeAttribute('src');old.load()}
  players={};for(const k of ['A','B'])players[k]=player(data[k].url);
  $('pickC').hidden=true;projects();engine();chips();sliders();research();desk();select('B');remember();icons();
 }
-function player(url){let a=new Audio(url);a.preload='auto';a.onended=()=>{if(a===audio){pause();seek(0)}};return a}
+function player(url){let a=new Audio(url);a.preload='auto';a.onended=()=>{if(a===audio){pause();seek(looping?st.start:0);if(looping)play()}};return a}
 function showStats(){
  const v=data[which],s=v.stats;
  txt('stats',which+'   '+s.lufs.toFixed(1)+' LUFS   ·   '+s.peak.toFixed(1)+' dBFS'+(s.gap==null?'':'   ·   Voz '+(s.gap>0?'+':'')+s.gap.toFixed(1)+' dB'));
@@ -52,10 +52,11 @@ function showStats(){
 function engine(){txt('engineName',st.engine==='score'?(st.seed===51&&st.energy===65&&titles[st.key]&&!st.styleOverride&&!st.tempo&&!st.swing&&st.texture==='original'?'Composición de estudio':'Síntesis en navegador'):st.engine==='track'?'Música importada':st.engine==='ace'?'ACE-Step · Vértice':'ACE-Step · Nueva toma')}
 function chips(){
  let opts=[['timer',st.duration>15?'Versión de 15 s':'Duración original',st.duration>15?'short':'long'],['mic','Voz más clara','voice'],['trending-up','Más intensidad','rise'],['wand-sparkles','Otro final','final']];
+ if(!data.A.peaks[1].some(v=>v>0))opts[1]=['drum','Golpe aquí','hit'];
  if(data.project.duration<=15)opts.shift();
  if(st.key==='radio')opts[opts.length-1]=['audio-lines',st.alt?'Primera voz':'Segunda voz','alternate'];
  $('chips').innerHTML=opts.map(([i,l,v])=>'<button data-cmd="'+v+'">'+icon(i)+l+'</button>').join('');
- all('[data-cmd]').forEach(b=>b.onclick=()=>commands([b.dataset.cmd],''));
+ all('[data-cmd]').forEach(b=>b.onclick=()=>b.dataset.cmd==='hit'?Ritmo.order('golpe aqui'):commands([b.dataset.cmd],''));
 }
 async function edit(next,msg,back=false){
  if(busy||!st)return;
@@ -78,22 +79,22 @@ function select(k){
  if(!data||!players[k])return;
  const was=active;pause();which=k;audio=players[k];volume();seek(now,false);
  for(const l of 'ABC')$('pick'+l).classList.toggle('on',l===which);
- trackNames();showStats();draw();if(was)play();
+ trackNames();showStats();draw();Ritmo.refresh();if(was)play();
 }
 function seek(t,uncover=true){
  if(!audio)return;now=clamp(t,0,st.duration);audio.currentTime=now;if(uncover)$('still').hidden=true;
  if(!onDeck&&data[which].video)video.currentTime=StudioWeb.time(now,st.duration,data.project.duration);updateClock();
 }
 function pause(){
- if(audio)audio.pause();video.pause();active=false;$('play').innerHTML=icon('play');icons()
+ if(audio)audio.pause();video.pause();active=false;document.body.classList.remove('playing');if(st)Ritmo.clock(true);$('play').innerHTML=icon('play');icons()
 }
 async function play(){
  if(!audio||busy)return;
  if(now>st.duration-.04||looping&&(now<st.start||now>=st.end))seek(looping?st.start:0);
- $('still').hidden=true;active=true;$('play').innerHTML=icon('pause');icons();
+ $('still').hidden=true;active=true;document.body.classList.add('playing');$('play').innerHTML=icon('pause');icons();
  try{if(!onDeck&&data[which].video){video.muted=true;video.currentTime=StudioWeb.time(now,st.duration,data.project.duration);video.play().catch(()=>{})}await audio.play()}catch(e){if(e.name!=='AbortError'){pause();note('Pulsa reproducir de nuevo para iniciar el audio.')}}
 }
-function updateClock(){txt('at',format(now));$('head').style.left=100*now/st.duration+'%';if(!onDeck&&!data[which].video)meter()}
+function updateClock(){txt('at',format(now));$('head').style.left=100*now/st.duration+'%';if(!onDeck&&!data[which].video)meter();Ritmo.clock()}
 function tick(){
  if(active&&audio){now=audio.currentTime;if(looping&&now>=st.end-.02)seek(st.start);if(!onDeck&&data[which].video&&Math.abs(video.currentTime-StudioWeb.time(now,st.duration,data.project.duration))>.12&&video.readyState>=2&&!video.seeking)video.currentTime=StudioWeb.time(now,st.duration,data.project.duration);updateClock()}
  requestAnimationFrame(tick)
@@ -146,7 +147,7 @@ function mark(n,g){
  if(g)zones.push([n.start,n.end,g]);n.automation=zones.sort((x,y)=>x[0]-y[0]);n.lift=g;
 }
 function sliders(){
- const spec=[['gain','Música',-24,8,' dB'],['voiceGain','Voz',-24,8,' dB'],['fxGain','Efectos',-24,8,' dB'],['duck','Bajo la voz',0,24,' dB'],['lift','Selección',-18,8,' dB'],['fadeIn','Entrada',0,5,' s'],['fadeOut','Salida',0,5,' s']];
+ const spec=[['gain','Música',-24,8,' dB'],['voiceGain','Voz',-24,8,' dB'],['fxGain','Efectos',-24,8,' dB'],['duck','Bajo la voz',0,24,' dB'],['lift','Selección',-18,8,' dB'],['fadeIn','Entrada',0,5,' s'],['fadeOut','Salida',0,5,' s'],['warmth','Calidez',0,100,' %'],['width','Estéreo',0,100,' %']];
  const current=k=>draftMix[k]??(k==='lift'?valueAt(st):st[k]||0);
  $('sliders').innerHTML=spec.map(([k,n,min,max,u])=>'<label>'+n+'<input id="s'+k+'" type="range" min="'+min+'" step="'+(k.startsWith('fade')?.1:1)+'" max="'+max+'" value="'+current(k)+'"><b id="val'+k+'">'+current(k)+u+'</b></label>').join('');
  spec.forEach(([k,n,min,max,u])=>$('s'+k).oninput=e=>{draftMix[k]=+e.target.value;txt('val'+k,e.target.value+u)});
@@ -158,11 +159,12 @@ function accents(report){
 }
 function research(){
  const r=$('research'),p=data.project;
+ if(LiveJepa.panel())return;
  $('analyze').hidden=!!lab;
  if(!lab){
   const n=Object.keys(p.trackNames||{}).length,canPreview=StudioWeb.compatible(st);
   const own=st.engine==='track';
-  const explain=n>1?'Compara '+n+' pistas importadas'+(n===2?' y una variación sintetizada':'')+' sobre el montaje.':
+  const explain=n>1?'Compara '+n+' canciones'+(n===2?' y una variación sintetizada':'')+' sobre el montaje.':
    (own?'Compara tu música':'Compara la música de B')+' con dos variaciones de la selección. Se analiza la pieza entera.';
   r.innerHTML='<div class="jeTag">'+icon('cpu')+' Inferencia en este navegador</div><b>'+(p.video?'V-JEPA 2 + Audio-JEPA':'Audio-JEPA')+'</b>'+
    '<p>'+explain+'</p><p>Primera descarga · '+(p.video?'1,56 GB con vídeo o 342 MB solo música':'342 MB para música')+'. Tus archivos se quedan aquí.</p>'+
@@ -179,7 +181,7 @@ function research(){
   '<p>'+stamp+'</p>'+t.scores.map((s,i)=>'<button data-take="'+i+'" class="outline" title="'+esc(names[i])+'">'+icon('headphones')+'<span class="jeName">'+(i+1)+' · '+esc(names[i])+'</span><span class="mono">'+s.toFixed(4)+'</span></button>').join('')+
   accents(t)+'<p class="jeListen">Afinidad experimental. Decide por oído.</p><div class="row jeActions"><button id="jeAgain" class="outline" title="Volver a analizar">'+icon('rotate-cw')+'Repetir</button><button id="commitTake" class="outline">Aplicar toma C</button></div>';
  all('[data-take]').forEach(b=>b.onclick=()=>take(+b.dataset.take,true));
- all('[data-mark]').forEach(b=>b.onclick=()=>{let time=+b.dataset.mark;range(Math.max(0,time-1.25),Math.min(st.duration,time+1.25));seek(time);note('Acento visual seleccionado. Ajusta la intensidad en Mezcla.')});
+ all('[data-mark]').forEach(b=>b.onclick=()=>{let time=+b.dataset.mark;pause();range(Math.max(0,time-1.25),Math.min(st.duration,time+1.25));seek(time);Ritmo.propose(time)});
  click('jeReport',()=>{
   modal('Informe JEPA','<b>'+esc(t.method)+'</b><p>'+stamp+'</p>'+
    '<p>'+esc(t.live?t.input:'Análisis previo de los instrumentos originales de la demo de 30 segundos.')+'.</p>'+
@@ -192,7 +194,7 @@ function research(){
  click('jeAgain',LiveJepa.setup);
  click('commitTake',()=>{
   const i=lab.versions.findIndex(v=>v.id===data.C?.id);
-  if(i<=0){select('B');return note('La toma actual ya coincide con B.')}
+  if(i<0){return note('Elige una toma para escucharla antes de aplicarla.')}if(i===0){select('B');return note('La toma actual ya coincide con B.')}
   edit(copy(lab.versions[i].state),'Toma incorporada a la mezcla')
  });
  icons()
@@ -251,15 +253,30 @@ function commands(actions,s,smart=false){
  txt('reply','No he aplicado cambios. Comprueba la duración o prueba otra instrucción.')
 }
 $('chat').onsubmit=async e=>{
- e.preventDefault();if(!st||busy)return;let input=$('prompt').value.trim();if(!input)return;let s=input.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ e.preventDefault();if(!st||busy||$('send').disabled)return;let input=$('prompt').value.trim();if(!input)return;let s=input.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  $('prompt').value='';
- commands(direct(s),s)
+ if(window.Directors?.active()){
+  const source=st;
+  $('send').disabled=true;
+  try{
+   const change=await Directors.interpret(input,{width:st.width,warmth:st.warmth,gain:st.gain,voiceGain:st.voiceGain,fxGain:st.fxGain,duck:st.duck,tempo:st.tempo||knobsState.tempo||defaultsBPM[st.styleOverride||st.style],energy:st.energy,swing:st.swing,fadeIn:st.fadeIn,fadeOut:st.fadeOut,style:st.styleOverride||st.style});
+   if(source!==st||busy){note('Ha cambiado el montaje. Vuelve a enviar tu petición.');return}
+   if($('dialog').open){note('Vuelve a enviar tu petición al cerrar el diálogo.');return}
+   if(change!==null){
+    if(Object.keys(change).length)Ritmo.review(change);
+    return
+   }
+   note('Se usará el intérprete de órdenes rápidas.')
+  }catch{note('Modelo no disponible. Se usarán las órdenes rápidas.')}
+  finally{$('send').disabled=false}
+ }
+ if(!Ritmo.order(s))commands(direct(s),s)
 };
 $('prompt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chat').requestSubmit()}};
-click('model',()=>modal('Órdenes rápidas','<p>El asistente web reconoce frases en español mediante reglas. Escribe una orden o combina varias.</p><p>«Haz una versión de 15 segundos y aclara la voz».<br>«Baja 3 dB del segundo 4 al 9».<br>«Haz un final más tenso».<br>«Recompón la selección».</p><p>Para interpretar peticiones con Granite, utiliza el estudio de escritorio.</p>'));
+click('model',()=>modal('Órdenes rápidas','<p>El modo inmediato usa reglas en español. Los modelos opcionales interpretan peticiones de mezcla en este dispositivo. Escribe una orden o combina varias.</p><p>«Haz una versión de 15 segundos y aclara la voz».<br>«Baja 3 dB del segundo 4 al 9».<br>«Haz un final más tenso».<br>«Recompón la selección».</p><p>También puedes escribir «Golpe en 6,5 s», «Adelanta 3 fotogramas» o «Subida aquí».</p>'));
 function modal(title,html){if(busy)return;toggleShelf(false);txt('dialogtitle',title);$('content').innerHTML=html;icons();$('dialog').showModal()}
 function importDialog(){
- modal('Importar material','<form id="upload"><p>Abre una pieza de 5 a 60 s. Tus archivos se procesan aquí. Máximo de 150 MB por archivo de audio.</p>'+
+ modal('Importar material','<form id="upload"><p>Elige archivos o suéltalos en la ventana. Admite piezas de 5 a 60 s. Tus archivos se procesan aquí. Máximo de 150 MB por archivo de audio.</p>'+
  '<label>Vídeo o audio principal<input type="file" name="source" accept="audio/*,video/*"></label>'+
  '<label>Tratamiento del audio principal<select name="mode"><option value="clean">Conservar voz y ambiente</option><option value="music">Analizar como música</option><option value="stems">Ignorar y usar pistas separadas</option></select></label>'+
  '<label>Música para el montaje · opcional<input type="file" name="track" accept="audio/*"></label>'+
@@ -271,13 +288,14 @@ function importDialog(){
  const formInputs=$('upload').elements;
  formInputs.source.onchange=()=>{
   const f=formInputs.source.files[0];
-  formInputs.mode.value=formInputs.track.files.length?'stems':f?.type.startsWith('audio/')?'music':'clean'
+  formInputs.mode.value=f?.type.startsWith('audio/')?(formInputs.track.files.length?'stems':'music'):'clean'
  };
- formInputs.track.onchange=()=>{if(formInputs.track.files.length)formInputs.mode.value='stems'};
+ formInputs.track.onchange=()=>{if(formInputs.track.files.length&&formInputs.mode.value==='music')formInputs.mode.value='stems'};
  $('upload').onsubmit=async e=>{e.preventDefault();let form=new FormData(e.target);
+ if(form.get('mode')==='music'&&form.get('track')?.size){formInputs.mode.setCustomValidity('Para analizar la música integrada, quita la pista musical externa.');formInputs.mode.reportValidity();formInputs.mode.setCustomValidity('');return}
  if(![...form.values()].some(f=>f.size>0)){e.target.querySelector('input').click();return}
  let p=await job('Importando y analizando el material',()=>post('upload',form));
- if(p){library.unshift(p);projects();await loadProject(p.key);if(st?.key===p.key){tab('ai');if(p.noVoice)note('No se pudo leer el audio principal. Se conservará solo la imagen.')}}
+ if(p){library.unshift(p);projects();await loadProject(p.key);if(st?.key===p.key){Ritmo.mode('seq');if(p.noVoice)note('No se pudo leer el audio principal. Se conservará solo la imagen.')}}
  }
 }
 function engineDialog(){
@@ -296,9 +314,10 @@ function engineDialog(){
 function download(url,name){let link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove()}
 function exportDialog(){
  let p=data.project,m=data[which],n=p.title.replace(/[^A-Za-z0-9À-ÿ_-]/g,'_')+'-'+which+'-'+st.duration+'s';
- modal('Exportar versión '+which,'<p>'+esc(p.title)+' · '+st.duration+' s · '+m.stats.lufs+' LUFS · 48 kHz</p>'+
+ modal('Exportar '+({A:'original',B:'montaje',C:'toma JEPA'})[which],'<p>'+esc(p.title)+' · '+st.duration+' s · '+m.stats.lufs+' LUFS · 48 kHz</p>'+
  (p.video?'<button data-file="video" class="primary">'+icon('film')+'Vídeo · MP4 o WebM en tiempo real</button>':'')+
  '<button data-file="audio" class="outline">'+icon('audio-lines')+'Mezcla WAV · 16 bits</button><button data-file="stems" class="outline">'+icon('layers')+'Pistas WAV y datos de montaje · ZIP</button>'+
+ (p.key==='azotea'?'<p>Ejemplo de uso creativo · <a href="media/ritmo-credits.md" download>Créditos del vídeo y la música</a>.</p>':'')+
  (p.mode==='demo'?'<p>Maqueta con voz sintética. Conserva los <a href="media/credits.md" download>créditos del material</a>.</p>':'')+
  '<p>Mantén la pestaña visible durante la grabación. La duración del vídeo puede variar unas décimas según el equipo. Para entregas exactas utiliza el estudio de escritorio.</p>');
  all('[data-file]').forEach(b=>b.onclick=async()=>{
@@ -307,7 +326,7 @@ function exportDialog(){
   let blob=await job(kind==='video'?'Grabando vídeo · Mantén visible esta pestaña':'Preparando pistas',async()=>{
    if(kind==='stems')return StudioWeb.zip(m);
    let sound=await (await fetch(m.url)).blob();
-   return makeMovie(m.video,p.duration,st.duration,sound,x=>txt('operation','Grabando vídeo · '+Math.round(x*100)+' %'));
+   return makeMovie(m.video,p.duration,st.duration,sound,x=>txt('operation','Grabando vídeo · '+Math.round(x*100)+' %'),m.state.caption);
   });
   if(blob){let u=URL.createObjectURL(blob);download(u,n+(kind==='stems'?'.zip':blob.type.includes('mp4')?'.mp4':'.webm'));setTimeout(()=>URL.revokeObjectURL(u),60000);note('Exportación lista')}
  })
@@ -324,13 +343,14 @@ function compareDialog(){
  })
 }
 function help(){
- modal('Guía rápida','<p><b>1. Escucha.</b> Elige un proyecto o importa material. Pulsa espacio para reproducir. Arrastra el vinilo para buscar un instante o pulsa Vídeo para revisar el montaje. Alterna A y B a igual sonoridad.</p><p><b>2. Dirige.</b> Arrastra sobre las ondas para seleccionar una zona. Pulsa el icono de repetición y prueba «Sube 3 dB del segundo 4 al 9». Recomponer sustituye solo el tramo. Ctrl + Z deshace.</p><p><b>3. Compón.</b> Elige el estilo y la textura. Arrastra los mandos arriba o abajo y pulsa Componer. Guarda tu versión en Tomas.</p><p><b>4. Prueba los modelos.</b> En Vértice puedes elegir una toma ya generada con ACE-Step. JEPA analiza tus archivos con modelos descargados en el navegador. Si solo quieres probar la escucha, elige el análisis precalculado de una demo original de 30 s. La composición en vivo usa síntesis musical.</p><p><b>5. Entrega.</b> Exporta la versión que escuchas. Exporta tus archivos antes de cerrar esta pestaña. Las voces de ejemplo son sintéticas y el predictor es experimental. <a href="media/credits.md" download>Créditos</a>.</p><button class="primary" id="got">Entendido</button>');click('got',()=>$('dialog').close())
+ modal('Guía rápida','<p><b>Secuencia.</b> Elige el instante en la regla superior de la onda. Arrastra la onda para mover el sonido en pasos de 40 ms o pulsa Al pulso para acercar el golpe más próximo. Aplicar sale del bucle. La línea inferior recorre toda la pieza.</p><p><b>Teclas.</b> Marca un golpe, una subida, una pausa musical o el cierre con las teclas 1 a 4. A, B y C junto a la carátula cambian la canción. Pulsa la T para añadir un título.</p><p><b>Estudio.</b> Aquí A es la referencia, B es el montaje y C la propuesta de JEPA.</p><p><b>1. Escucha.</b> Elige un proyecto o importa material. Pulsa espacio para reproducir. Arrastra el vinilo para buscar un instante o pulsa Vídeo para revisar el montaje. Alterna A y B a igual sonoridad.</p><p><b>2. Dirige.</b> Arrastra sobre las ondas para seleccionar una zona. Pulsa el icono de repetición y prueba «Sube 3 dB del segundo 4 al 9». Recomponer sustituye solo el tramo. Ctrl + Z deshace.</p><p><b>3. Compón.</b> Elige el estilo y la textura. Arrastra los mandos arriba o abajo y pulsa Componer. Guarda tu versión en Tomas.</p><p><b>4. Prueba los modelos.</b> En Vértice puedes elegir una toma ya generada con ACE-Step. JEPA analiza tus archivos con modelos descargados en el navegador. Si solo quieres probar la escucha, elige el análisis precalculado de una demo original de 30 s. La composición en vivo usa síntesis musical.</p><p><b>5. Entrega.</b> Exporta la versión que escuchas. Exporta tus archivos antes de cerrar esta pestaña. Las voces de ejemplo son sintéticas y el predictor es experimental. <a href="media/credits.md" download>Créditos</a>.</p><button class="primary" id="got">Entendido</button>');click('got',()=>$('dialog').close())
 }
 click('prev',()=>seek(0));click('play',()=>active?pause():play());click('monitor',()=>active?pause():play());click('loop',()=>{looping=!looping;$('loop').classList.toggle('activeIcon',looping);if(looping)seek(st.start)});
 click('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('monitor').requestFullscreen()}catch{note('Este navegador no permite ampliar el monitor.')}});
 click('volume',()=>{muted=!muted;volume();$('volume').innerHTML=icon(muted?'volume-x':'volume-2');icons()});$('master').oninput=volume;
 for(const k of 'ABC')click('pick'+k,()=>{if(!busy)select(k)});
-click('undo',undo);click('rework',()=>commands(['section'],''));click('resetMix',()=>edit({...st,gain:0,voiceGain:0,fxGain:0,fadeIn:0,fadeOut:0,lift:0,duck:11,automation:[],solo:'',musicOff:false,voiceOff:false,fxOff:false},'Mezcla restaurada'));click('openEngine',engineDialog);click('import',importDialog);click('export',exportDialog);click('compare',compareDialog);click('help',help);click('close',()=>$('dialog').close());
+click('undo',undo);click('rework',()=>commands(['section'],''));click('resetMix',()=>edit({...st,gain:0,voiceGain:0,fxGain:0,fadeIn:0,fadeOut:0,warmth:50,width:50,lift:0,duck:11,automation:[],solo:'',musicOff:false,voiceOff:false,fxOff:false},'Mezcla restaurada'));click('openEngine',engineDialog);click('import',importDialog);click('export',exportDialog);click('compare',compareDialog);click('help',help);click('close',()=>$('dialog').close());
 document.addEventListener('keydown',e=>{if($('dialog').open||busy||!st||e.target.matches('input,textarea,select'))return;
+ if(e.target.id==='precision'&&e.key.startsWith('Arrow'))return;
  if(e.code==='Space'){e.preventDefault();active?pause():play()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(e.ctrlKey&&e.key==='y'){e.preventDefault();redo()}else if(e.key.toLowerCase()==='m'){e.preventDefault();addMarker()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(now+(e.key==='ArrowRight'?1:-1))}
 });

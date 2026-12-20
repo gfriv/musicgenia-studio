@@ -14,6 +14,12 @@ El análisis directo tiene un campo `live: true` en su informe. **Escuchar anál
 4. Escucha las tres opciones sobre el mismo tramo. En modo audiovisual, abre **Informe** y compara las columnas **Afinidad** y **Solo audio** para valorar si la imagen cambia la elección. Usa **Aplicar toma C** para incorporar la alternativa elegida.
 5. Si quieres conservar las medidas, pulsa **Informe → Descargar informe JSON**. Antes de compartirlo, revisa el campo `labels`, que puede incluir los nombres de las pistas importadas.
 
+## Trabajar durante el análisis
+
+El motor procesa una copia de la versión elegida en un trabajador del navegador. La lectura inicial de medios y la preparación de las mezclas usan el hilo de la interfaz. Pulsa **Minimizar** para continuar. Puedes abrir el progreso de nuevo desde JEPA. Si editas la mezcla, la versión anterior se ofrece para revisión y requiere una acción tuya antes de recuperarla. Un análisis nuevo puede sustituir el resultado pendiente. Guarda una toma o el informe si quieres conservarlos. Las marcas visuales se pueden escuchar, convertir en golpe o descartar.
+
+En una prueba local de integración con Edge, el navegador recibió los pesos desde archivos locales de prueba y procesó un vídeo de 6 segundos con tres WAV. Tardó 55,8 s en preparar y evaluar 9 ventanas de audio y 3 de vídeo. Se comprobó la edición simultánea, la recuperación, la igualdad de las muestras de la toma aplicada, la caché y la cancelación. Este tiempo excluye la descarga pública y depende del equipo. El predictor es experimental y la decisión musical corresponde a quien escucha.
+
 ## Qué se compara
 
 La primera toma es el montaje actual. Si hay otras pistas musicales importadas, el [mezclador](docs/web/browser.js) las compara a lo largo de la pieza y completa las opciones que falten con variaciones sintetizadas. Si solo hay una pista musical activa y ninguna alternativa importada, genera dos arreglos dentro de la selección. El predictor evalúa la continuidad de la pieza completa, así que las diferencias en un tramo muy breve pueden pesar poco.

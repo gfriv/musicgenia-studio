@@ -1,23 +1,36 @@
-# MusicGenia Studio
+# MusicGenia Studio · Ritmo
 
-[**Abrir la demo web**](https://gfriv.github.io/musicgenia-studio/) · [Vídeo de 10 s con sonido](https://gfriv.github.io/musicgenia-studio/demo.mp4) · [JEPA en la web](JEPA-WEB.md) · [Plan de mejora](PLAN.md) · [Estudio de escritorio](desktop/README.md) · [Laboratorio JEPA](desktop/lab/JEPA.md) · [Créditos](docs/media/credits.md)
+[**Abrir la demo web**](https://gfriv.github.io/musicgenia-studio/) · [Vídeo de 10 s con sonido](https://gfriv.github.io/musicgenia-studio/demo.mp4) · [Asistentes locales](DIRECTORES.md) · [JEPA en la web](JEPA-WEB.md) · [Plan de mejora](PLAN.md) · [Estudio de escritorio](desktop/README.md) · [Laboratorio JEPA](desktop/lab/JEPA.md) · [Créditos](docs/media/credits.md)
 
-**MusicGenia Studio es un prototipo demostrativo de dirección musical para piezas audiovisuales.** Explora cómo adaptar una banda sonora cuando cambia el montaje de una campaña. El editor puede acortar un anuncio, dar espacio a la voz o ensayar un final distinto y escuchar cada decisión sobre la misma imagen.
+**Monta un vídeo al ritmo de la música.** La demo se abre en un plano de **Azotea Club**, una pieza vertical de 16 segundos con tres bandas sonoras originales. Usa Edge o Chrome reciente. Solo necesitas el navegador. Los archivos que importas se procesan en tu equipo.
 
-![MusicGenia Studio con el monitor y las pistas de música, voz y efectos](estudio.png)
+![Vista Secuencia en Azotea Club con la onda de Brava y los fotogramas vecinos](estudio.png)
+
+## Una prueba de un minuto
+
+1. **Secuencia.** Toca el vídeo para escuchar. Páralo en el cambio de plano. Arrastra la onda para adelantar o retrasar la música, hasta dos segundos. Cada paso equivale a 40 ms en la cuadrícula de 25 fps. **Al pulso** acerca el ataque detectado más próximo. El ajuste queda reflejado en B. **Aplicar** sale de la escucha en bucle y **Deshacer** revierte el cambio.
+2. **Teclas.** Pulsa **Golpe** al ver el giro. Los otros tres botones hacen una subida que culmina en el punto marcado, un hueco breve o un cierre con cola. Las teclas 1 a 4 funcionan durante la reproducción. El icono de lista muestra los acentos para escucharlos o eliminarlos.
+3. **Prueba musical.** Las letras junto a las carátulas seleccionan canciones. En Azotea Club son *Brava*, *Ultramar* y *Luz baja*. **A ciegas** reproduce cuatro segundos en orden aleatorio con sonoridad igualada. Revela el orden y pulsa la toma que prefieras para incorporarla. Con una sola canción puedes probar dos variaciones sintetizadas.
+4. **T** permite editar el rótulo, mover el centro del recorte, usar guías y elegir 9:16, 4:5, 1:1, 16:9 u original. El título dura toda la pieza. Las guías solo aparecen en el monitor. Pulsa **Exportar** para obtener el vídeo con la mezcla, el WAV o un ZIP con las pistas, los ajustes y los créditos.
+5. **Estudio → Asistente.** Prueba «Golpe en 6,5 s», «Adelanta 3 fotogramas» o «Baja 3 dB del segundo 4 al 9». Las reglas funcionan al instante. [SmolLM2 y Qwen2.5](DIRECTORES.md) son opcionales, clasifican peticiones de edición y muestran la propuesta antes de aplicarla. Empieza por SmolLM2 si tienes poca memoria. Cada modelo se descarga solo si lo activas.
+6. **Estudio → Comparar** permite contrastar la referencia fija A, la mezcla de trabajo B y, cuando está disponible, la toma JEPA C. Estas letras identifican versiones del montaje. Las carátulas de Teclas seleccionan la fuente musical.
+
+![Teclas con tres discos, cuatro pulsadores de acento y selección multipista](teclas.png)
+
+**Para preparar una presentación**, carga los modelos por separado antes de empezar. Los archivos de vídeo y música propios solo están disponibles en esa pestaña. Exporta antes de cerrarla. Los modos de navegación privada y las cuotas de disco pueden limitar la caché.
 
 ## Probar JEPA con tu propio vídeo
 
-1. Pulsa **Importar**, selecciona un vídeo de 5 a 60 segundos y añade un WAV o MP3 en **Música para el montaje**. Elige si quieres conservar la voz y el ambiente originales. Para analizar la banda sonora que ya lleva el vídeo, usa **Analizar como música** sin añadir otra pista. En este modo la voz y la música del vídeo se analizan juntas.
+1. Suelta tus archivos en el editor o pulsa **Importar**. Selecciona un vídeo de 5 a 60 segundos y añade un WAV o MP3 en **Música para el montaje**. Elige si quieres conservar la voz y el ambiente originales. Para analizar la banda sonora que ya lleva el vídeo, usa **Analizar como música** sin añadir otra pista. En este modo la voz y la música del vídeo se analizan juntas.
 2. En **Comparar más canciones con JEPA** puedes añadir dos alternativas. Si solo aportas una canción, escucharás ese original y dos cambios de arreglo en la zona seleccionada. También puedes abrir un archivo de audio sin imagen.
-3. Pulsa **JEPA → Analizar ahora**. Elige vídeo y música o solo música. Revisa la descarga antes de iniciar. Los modelos requieren **1,56 GB** en conjunto, o **342 MB** para audio. El navegador verifica y conserva los bloques si dispone de espacio. La CPU de tu equipo hace el cálculo sin instalar programas ni contratar un servidor. La primera ejecución puede tardar varios minutos.
+3. Pulsa **JEPA → Analizar ahora**. Elige vídeo y música o solo música. Revisa la descarga antes de iniciar. Los modelos requieren **1,56 GB** en conjunto, o **342 MB** para audio. El navegador verifica y conserva los bloques si dispone de espacio. La CPU de tu equipo hace el cálculo sin instalar programas ni contratar un servidor. La primera ejecución puede tardar varios minutos. Minimiza el progreso para editar mientras calcula. Si cambias la mezcla, JEPA ofrece recuperar la versión analizada antes de incorporar una toma.
 4. Escucha las tres tomas. **Informe** muestra la comparación audiovisual y la estimación de solo audio. **Aplicar toma C** incorpora la versión elegida a B. Exporta antes de cerrar. Los resultados son experimentales.
 
 El [método y la prueba de paridad](JEPA-WEB.md) explican qué parte se calcula en directo. También hay una escucha precalculada para cada demo original, disponible sin descargar los modelos.
 
 ## De un anuncio de 30 segundos a una versión de 15
 
-1. **Escucha el original.** Abre **Proyectos → Vértice**. Pulsa **Espacio** para reproducir y cambia de **Plato 3D** a **Vídeo**. Alterna **A · Base** y **B · Estudio** sobre el mismo plano. A se mantiene fija para ese proyecto y duración. B recoge tus cambios.
+1. **Escucha el original.** Pulsa el nombre del proyecto en la cabecera y elige **Vértice → Estudio**. Pulsa **Espacio** para reproducir y alterna entre **Plato 3D** y **Vídeo**. Alterna **A · Base** y **B · Estudio** sobre el mismo plano. A se mantiene fija para ese proyecto y duración. B recoge tus cambios.
 2. **Prueba los cierres antes de recomponer.** Con la composición original de 30 s, abre **JEPA → Escuchar análisis precalculado**. Escucha **Actual**, **Ascendente** e **Íntima**. Pulsa una marca para revisar el movimiento. En **Comparar → Escucha a ciegas** puedes ocultar el orden. Para conservar una alternativa, pulsa **Aplicar toma C**. El cambio queda limitado a los segundos 21 a 30.
 3. **Guarda el montaje largo.** En **Tomas**, dale un nombre y pulsa **Guardar B**. Elige **15 s** junto al título. Arrastra sobre los fotogramas o las ondas, activa **Repetir selección** y pulsa **Recomponer**. Escucha ambos lados del empalme.
 4. **Deja sitio a la voz.** En **Asistente**, escribe «Baja 3 dB del segundo 4 al 9». En **Mezcla** ajusta **Bajo la voz** y pulsa **Aplicar**. Vuelve a comparar A y B. El monitor iguala la sonoridad para la escucha y la exportación conserva los niveles del montaje.
@@ -38,7 +51,7 @@ Los mandos de **Música** se renderizaron con Blender Cycles. El [archivo de cre
 | Control | Ajuste disponible |
 | --- | --- |
 | **Música** | Elige estilo y textura entre Original, Pulso, Ambiental, Acústica y Mínima. Ajusta el tempo de 60 a 180 BPM, la energía del 0 al 100 % y el *swing* del 0 al 60 %. Pulsa **Componer** o usa el dado para otra variación. |
-| **Mezcla** | Música, voz y efectos de −24 a +8 dB por pista. Reducción bajo la voz de 0 a 24 dB. Cambio en la selección de −18 a +8 dB. Fundidos de entrada y salida de la música de 0 a 5 s. |
+| **Mezcla** | Música, voz y efectos de −24 a +8 dB por pista. Reducción bajo la voz de 0 a 24 dB. Cambio en la selección de −18 a +8 dB. Fundidos de entrada y salida de la música de 0 a 5 s, calidez y amplitud estéreo. |
 | **Montaje** | Selección mínima de 0,25 s. El imán ajusta los extremos a cortes y marcas cercanos. **S** aísla una pista y **M** la silencia. **Restaurar mezcla** conserva la composición y elimina los ajustes de nivel, fundidos, solos y silencios. |
 | **Tomas** | Guarda hasta 12 configuraciones por proyecto, con nombres de hasta 38 caracteres. Puedes conservar B o una alternativa C. **Restaurar proyecto inicial** recupera los ajustes de partida. |
 
@@ -59,7 +72,7 @@ Los mandos de **Música** se renderizaron con Blender Cycles. El [archivo de cre
 | --- | --- | --- |
 | Composición | Síntesis musical en JavaScript y mezcla con Web Audio | Motor de composición en Python |
 | Material propio | Vídeo, audio y pistas separadas | También separación de una mezcla final con MRX |
-| Asistente | Reglas en español y entradas de hasta 500 caracteres | Reglas y propuestas opcionales con Granite |
+| Asistente | Reglas en español, SmolLM2 135M y Qwen2.5 0.5B opcionales | Reglas y propuestas opcionales con Granite |
 | ACE-Step 1.5 Turbo | Una toma ya generada para Vértice, accesible desde el selector de motor en **Música** | Generación local con los pesos descargados |
 | V-JEPA 2 y Audio-JEPA | Inferencia en WebAssembly sobre material nuevo y cinco ejemplos precalculados | Análisis de archivos nuevos y predictor entrenable |
 | Entrega | WAV, ZIP y grabación MP4 o WebM | WAV, ZIP y MP4 mediante FFmpeg |
@@ -84,9 +97,17 @@ La [guía de escritorio](desktop/README.md) explica cómo iniciar el servidor lo
 
 Desde la raíz del proyecto, ejecuta `node tests/score.test.cjs` con Node.js 20 o posterior. La [prueba del sintetizador](tests/score.test.cjs) verifica el formato de audio, los ataques del ritmo, las variaciones de textura y la firma de cuatro notas al cambiar de duración. Para evaluar si un cierre funciona musicalmente, prueba la escucha a ciegas con la imagen.
 
+También puedes ejecutar las comprobaciones siguientes desde la raíz del proyecto. Las pruebas de navegador requieren Playwright para Python con Edge en Windows o Chromium en Linux para la interfaz.
+
+- `node tests/sequence.test.cjs` verifica el desplazamiento, los acentos, el pulso, el procesado, la referencia fija y la equivalencia del audio al elegir una toma.
+- `python tests/ritmo-ui.py --movie` recorre los tres modos, la comparación, la importación, las exportaciones y el diseño móvil. Verifica píxeles del título en un vídeo cuadrado. Abre un navegador aislado.
+- `python tests/cuts-browser.py --channel msedge` contrasta el detector con cortes conocidos. Puede omitir cambios graduales o confundir un flash con un corte.
+- `python tests/directors-edge.py --download --only smol` descarga el modelo pequeño y prueba las órdenes del asistente. Consulta [las condiciones de la prueba](DIRECTORES.md).
+
 ## Licencias y créditos
 
+- [Metraje de Azotea Club y condiciones de Mixkit](docs/media/ritmo-credits.md). Las canciones se sintetizan desde cero con [el generador incluido](artwork/azotea.py).
 - El código original del prototipo se publica bajo [MIT](LICENSE). Conserva los [créditos y referencias de las piezas](docs/media/credits.md) al reutilizar los montajes. Para **Extremadura**, incluye los nueve créditos y sus enlaces.
 - La interfaz incorpora [Three.js bajo MIT](docs/web/three-license.txt), [Lucide](docs/web/lucide.txt) y [fflate bajo MIT](docs/web/fflate-LICENSE.txt).
-- Las tipografías de la mesa usan la licencia SIL Open Font License 1.1. Consulta los textos de [Archivo](docs/web/archivo-OFL.txt), [DM Sans](docs/web/dm-sans-OFL.txt), [Fraunces](docs/web/fraunces-OFL.txt) e [IBM Plex Mono](docs/web/fontibmplexmono.txt).
+- Las tipografías de la mesa usan la licencia SIL Open Font License 1.1. Consulta los textos de [Barlow Condensed](docs/web/Barlow-OFL.txt), [Archivo](docs/web/archivo-OFL.txt), [DM Sans](docs/web/dm-sans-OFL.txt), [Fraunces](docs/web/fraunces-OFL.txt) e [IBM Plex Mono](docs/web/fontibmplexmono.txt).
 - Para los motores opcionales, consulta la [licencia de MRX](desktop/support/MERL-LICENSE.md) y las fichas de [ACE-Step](https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF), [Granite](https://huggingface.co/ibm-granite/granite-4.0-1b-GGUF), [V-JEPA 2](https://huggingface.co/facebook/vjepa2-vitl-fpc64-256) y [Audio-JEPA](https://huggingface.co/ltuncay/Audio-JEPA-base).

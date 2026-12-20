@@ -1,30 +1,69 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MusicGenia Studio · Dirección musical</title><meta name="theme-color" content="#f5f2e9">
-<link rel="icon" href="web/mark.svg"><link rel="stylesheet" href="web/style.css?v=3.0">
-<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=3.0"></script><script defer src="web/browser.js?v=3.0"></script><script defer src="web/video.js"></script><script defer src="web/fflate.js"></script><script defer src="web/jepa-ui.js?v=3.0"></script><script defer src="web/app.js?v=3.0"></script><script defer src="web/console.js?v=3.0"></script><script type="module" src="web/deck.js?v=3.0"></script></head>
-<body>
+<title>MusicGenia · Ritmo</title><meta name="theme-color" content="#151312">
+<link rel="icon" href="web/mark.svg"><link rel="stylesheet" href="web/style.css?v=4.0">
+<link rel="stylesheet" href="web/ritmo.css?v=4.0">
+<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=4.0"></script><script defer src="web/browser.js?v=4.0"></script><script defer src="web/video.js?v=4.0"></script><script defer src="web/fflate.js"></script><script defer src="web/jepa-ui.js?v=4.0"></script><script defer src="web/app.js?v=4.0"></script><script defer src="web/console.js?v=4.0"></script><script defer src="web/directors.js?v=4.0"></script><script defer src="web/ritmo.js?v=4.0"></script></head>
+<body data-mode="seq">
 <header>
- <div class="brand"><img alt="" src="web/mark.svg">MusicGenia <em>Studio</em></div>
- <nav><button id="shelf" aria-label="Proyectos" aria-expanded="false" aria-controls="library"><i data-lucide="library"></i><span>Proyectos</span><small id="count">05</small><i data-lucide="chevron-down"></i></button>
+ <div class="brand"><img alt="" src="web/mark.svg"><span>MusicGenia</span></div>
+ <nav><button id="shelf" aria-label="Proyectos" aria-expanded="false" aria-controls="library"><span id="projectName">Azotea Club</span><small id="count">05</small><i data-lucide="chevron-down"></i></button>
  <div id="library" hidden><div class="eyebrow">Biblioteca de proyectos</div><div id="projects"></div></div></nav>
  <button id="import" title="Importar material propio"><i data-lucide="folder-plus"></i><span>Importar</span></button>
- <span class="space"></span>
+ <div id="modes" role="group" aria-label="Vista de montaje">
+ <button data-mode="seq" aria-pressed="true"><i data-lucide="gallery-horizontal-end"></i>Secuencia</button>
+ <button data-mode="keys" aria-pressed="false"><i data-lucide="grid-2x2"></i>Teclas</button>
+ <button data-mode="studio" aria-pressed="false"><i data-lucide="sliders-vertical"></i>Estudio</button>
+ <button id="toAI" title="Analizar música e imagen"><i data-lucide="scan-line"></i>JEPA</button>
+ </div><span class="space"></span>
  <div class="cluster"><button id="undo" class="icon" title="Deshacer · Ctrl Z" disabled><i data-lucide="undo-2"></i></button><button id="redo" class="icon" title="Rehacer · Ctrl Y" disabled><i data-lucide="redo-2"></i></button></div>
  <button id="saves" title="Guardar y recuperar tomas"><i data-lucide="bookmark"></i><span>Tomas</span></button>
  <a class="git icon" href="https://github.com/gfriv/musicgenia-studio" target="_blank" rel="noopener" title="Código en GitHub" aria-label="Código en GitHub"><i data-lucide="github"></i></a>
  <button id="help" class="icon" title="Guía rápida"><i data-lucide="circle-help"></i></button>
- <button id="export" class="primary"><i data-lucide="download"></i>Exportar</button>
+ <button id="export" class="primary">Exportar<i data-lucide="arrow-up-right"></i></button>
 </header>
 <main>
  <section id="screen">
-  <div id="monitor"><div id="deck"></div><div class="view"><div id="views"><button id="toDeck" class="selected"><i data-lucide="disc-3"></i>Plato 3D</button><button id="toFilm"><i data-lucide="film"></i>Vídeo</button></div><button id="angle" class="icon" title="Cambiar ángulo del tocadiscos" aria-pressed="false"><i data-lucide="orbit"></i></button></div><video muted playsinline preload="auto" id="film" hidden poster="media/car.jpg"></video><div id="still" hidden></div>
-  <div id="radioArt" hidden><div id="vinyl"></div><div><small>CUÑA RADIOFÓNICA</small><h1 id="audiotitle">Café Bruma</h1><canvas id="meter" width="360" height="62"></canvas></div></div>
+  <div id="cinema">
+  <div class="reel past"></div>
+  <div id="sleeves">
+   <div class="row"><b>Bandas sonoras</b><span class="space"></span><span id="recordNo" class="mono"></span></div>
+   <div id="crate"><button class="prevDisc" title="Canción anterior"><i data-lucide="chevron-left"></i></button><div id="records"></div><button class="nextDisc" title="Canción siguiente"><i data-lucide="chevron-right"></i></button></div>
+   <div class="row"><div class="recordInfo"></div><canvas id="songPrint"></canvas></div>
+   <div class="row"><div class="options"></div><button class="audition"><i data-lucide="headphones"></i>A ciegas</button></div>
+  </div>
+  <div id="monitor" role="group" aria-label="Visor de vídeo">
+   <div id="framing"><span id="ratio"></span><i></i><i></i><i></i><i></i><canvas id="caption"></canvas><div id="safety" hidden></div></div><div id="deck"></div><div class="view"><div id="views"><button id="toDeck" class="selected"><i data-lucide="disc-3"></i>Plato 3D</button><button id="toFilm"><i data-lucide="film"></i>Vídeo</button></div><button id="angle" class="icon" title="Cambiar ángulo del tocadiscos" aria-pressed="false"><i data-lucide="orbit"></i></button></div><video muted playsinline preload="auto" id="film" poster="media/azotea.jpg" hidden></video><div id="still" hidden></div>
+  <div id="radioArt" hidden><div id="vinyl"></div><div><small>SOLO AUDIO</small><h1 id="audiotitle">Café Bruma</h1><canvas id="meter" width="360" height="62"></canvas></div></div>
   <div id="busy" hidden><div class="loader"></div><b id="operation"></b><span id="elapsed"></span></div></div>
+  <div class="reel future"></div>
+  <div id="pads">
+   <div class="scope"><div class="row"><b id="cueTitle">Acentos</b><button id="editCues" title="Editar acentos"><i data-lucide="list-music"></i><span id="numCues">0</span></button><span class="space"></span><span id="keyTime" class="mono"></span></div><canvas id="keyWave"></canvas></div>
+   <div id="bank">
+    <button data-pad="hit"><kbd>1</kbd><i data-lucide="audio-lines"></i>Golpe</button>
+    <button data-pad="rise"><kbd>2</kbd><i data-lucide="signal"></i>Subida</button>
+    <button data-pad="pause"><kbd>3</kbd><i data-lucide="waves"></i>Pausa</button>
+    <button data-pad="end"><kbd>4</kbd><i data-lucide="flag-triangle-right"></i>Cierre</button>
+   </div>
+   <label class="balance"></label>
+  </div>
+  </div>
+  <section id="detail" aria-label="Sincronización">
+   <canvas id="precision" role="slider" aria-label="Desplazar música en fotogramas" aria-valuemin="-50" aria-valuemax="50" tabindex="0"></canvas>
+   <div id="nudge">
+    <button id="advance" aria-label="Adelantar un fotograma"><i data-lucide="chevron-left"></i></button>
+    <button id="frameOffset" title="Restablecer posición original">0 fot.</button>
+    <button id="delay" aria-label="Retrasar un fotograma"><i data-lucide="chevron-right"></i></button>
+   </div>
+   <input id="scrub" aria-label="Posición en el montaje" type="range" min="0" max="16" step=".01" value="0">
+  </section>
   <div class="transport">
+   <div id="songBar"><div id="thumbnail"></div><div class="recordInfo"></div><div class="options"></div></div>
    <div class="buttons"><button id="prev" class="icon" title="Inicio"><i data-lucide="skip-back"></i></button><button id="play" title="Reproducir o pausar · Espacio"><i data-lucide="play"></i></button><button id="nextScene" class="icon" title="Siguiente plano"><i data-lucide="skip-forward"></i></button><button id="loop" class="icon" title="Repetir selección"><i data-lucide="repeat-2"></i></button></div>
    <div id="clock"><b id="at">00:00.0</b> <span>/</span> <span id="length">00:30.0</span></div>
-   <span class="space"></span><div class="right"><button class="icon" id="volume" title="Silenciar monitor"><i data-lucide="volume-2"></i></button><input id="master" aria-label="Nivel de escucha" type="range" min="0" max="100" value="86"><button id="full" class="icon" title="Pantalla completa"><i data-lucide="maximize"></i></button></div>
+   <span class="space"></span>
+   <div id="quick"><button class="audition" title="Comparar a igual sonoridad"><i data-lucide="headphones"></i>A ciegas</button><button id="align" title="Llevar el pulso musical más cercano al cabezal"><i data-lucide="magnet"></i>Al pulso</button><button id="accept" hidden><i data-lucide="check"></i>Aplicar</button><label class="balance"></label></div>
+   <div class="right"><button class="icon" id="typeBtn" title="Formato, título y zonas seguras"><i data-lucide="type"></i></button><button class="icon" id="volume" title="Silenciar monitor"><i data-lucide="volume-2"></i></button><input id="master" aria-label="Nivel de escucha" type="range" min="0" max="100" value="86"><button id="full" class="icon" title="Pantalla completa"><i data-lucide="maximize"></i></button></div>
   </div>
  </section>
  <aside>
@@ -37,7 +76,7 @@
    <div class="row composeFooter"><label class="choice"><span class="sr">Estilo de composición</span><select id="styleChoice" aria-label="Estilo musical"></select><i data-lucide="chevron-down"></i></label><button class="primary" id="composeNow"><i data-lucide="audio-lines"></i>Componer</button></div>
   </div>
   <div class="pane" id="direct" hidden>
-   <div class="chips" id="chips"></div>
+   <div id="directorModels"></div><div class="chips" id="chips"></div>
    <div id="reply" aria-live="polite"></div>
    <form id="chat"><textarea id="prompt" rows="2" placeholder="Baja 3 dB del segundo 4 al 9…" aria-label="Petición al asistente" maxlength="500"></textarea>
    <div class="row"><button id="model" type="button" title="Ver órdenes disponibles">Ver ejemplos</button><span class="space"></span><button class="primary icon" id="send" title="Aplicar"><i data-lucide="send"></i></button></div></form>
@@ -66,6 +105,6 @@
  <b id="jeStage" role="status"></b>
  <progress id="jeBar" max="36" aria-label="Capas procesadas"></progress>
  <p id="jeNotice"></p>
- <button id="jeStop" class="outline">Cancelar análisis</button>
+ <button id="minJE" class="plain">Minimizar</button> <button id="jeStop" class="outline">Cancelar análisis</button>
 </dialog>
 <div id="toast" role="status" hidden></div></body></html>

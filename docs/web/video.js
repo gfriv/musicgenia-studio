@@ -1,6 +1,6 @@
 // Exporta en tiempo real. El vídeo de entrada aporta solo imagen.
 // Conserva las URL blob de quien llama y comunica progreso entre 0 y 1.
-window.makeMovie = async function(videoURL, originalDuration, targetDuration, wavBlob, onProgress) {
+window.makeMovie = async function(videoURL, originalDuration, targetDuration, wavBlob, onProgress, caption) {
   'use strict';
   const Audio = window.AudioContext || window.webkitAudioContext;
   const duration = Number(targetDuration);
@@ -102,11 +102,19 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
       await frameReady(ending, () => { ending.currentTime = cut+skip; },
         'El vídeo no permite preparar el salto al tramo final.');
     }
-    const scale = Math.min(1,1920/Math.max(main.videoWidth,main.videoHeight),
-      1080/Math.min(main.videoWidth,main.videoHeight));
-    canvas.width = Math.max(2,Math.floor(main.videoWidth*scale/2)*2);
-    canvas.height = Math.max(2,Math.floor(main.videoHeight*scale/2)*2);
-    const draw = video => ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    const crop=typeof Ritmo!=='undefined'?Ritmo.windowRect(main,caption):{x:0,y:0,w:main.videoWidth,h:main.videoHeight};
+    const scale = Math.min(1,1920/Math.max(crop.w,crop.h),1080/Math.min(crop.w,crop.h));
+    canvas.width = Math.max(2,Math.floor(crop.w*scale/2)*2);
+    canvas.height = Math.max(2,Math.floor(crop.h*scale/2)*2);
+    const title = document.createElement('canvas');
+    if(caption?.enabled) {
+      title.width=canvas.width;title.height=canvas.height;
+      Ritmo.typeArt(title,caption);
+    }
+    const draw = video => {
+      ctx.drawImage(video,crop.x,crop.y,crop.w,crop.h,0,0,canvas.width,canvas.height);
+      if(caption?.enabled)ctx.drawImage(title,0,0);
+    };
     draw(main);
     output = audio.createMediaStreamDestination();
     sound = audio.createBufferSource();
