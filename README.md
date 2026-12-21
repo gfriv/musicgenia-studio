@@ -12,13 +12,28 @@ Al entrar, elige **Ritmo** para dar más espacio al vídeo o **Onda 98** para ed
 
 El analizador de Onda 98 calcula las frecuencias a partir de las pistas de la mezcla seleccionada antes del limitador final. El deslizador de la parte superior permite buscar un instante. En móvil se puede usar la barra bajo la onda. Si has activado la reducción de movimiento, el espectro se actualiza al pausar o mover la posición.
 
+## Montaje al ritmo de una canción
+
+[**Probar Montaje**](https://gfriv.github.io/musicgenia-studio/#montaje) · [Ejemplo creado desde un MP3](https://gfriv.github.io/musicgenia-studio/clips/sonido.mp4) · [Ejemplo con vídeo](https://gfriv.github.io/musicgenia-studio/clips/montaje.mp4) · [Dos plantillas de ejemplo en ZIP](https://gfriv.github.io/musicgenia-studio/clips/plantillas.zip)
+
+![Brava en Onda 98 con cuatro escenas, casete y controles de montaje](docs/web/preview-musical.webp)
+
+1. Abre un vídeo o una canción de entre 5 y 60 segundos. En **Clips**, elige el tramo, pulsa **Montaje** y reproduce. Con un vídeo puedes combinar el metraje con animaciones. Si solo tienes una canción, prueba Casete y Ruta.
+2. Cambia entre **Suave**, **A compás** y **Rápido**. **Otra versión** genera una variación de los cortes y los estilos. Estas acciones sustituyen la secuencia completa. Usa la flecha de deshacer de la tira de escenas para recuperar la anterior. **Ver antes** compara el montaje con el diseño de una sola escena y conserva el punto de escucha.
+3. Pulsa una escena en la tira de miniaturas para cambiar su diseño y color. Arrastra la unión entre escenas para cambiar la entrada. El imán busca un ataque en un margen de 400 ms. Puedes desactivarlo o mantener Alt al arrastrar. Las flechas junto a **Entrada** mueven el corte un fotograma. El contador de Montaje mide el tiempo desde el inicio del fragmento. La onda inferior representa la pieza completa.
+4. Usa **Dividir** en la posición de escucha. Si el corte quedaría demasiado cerca de un extremo, se propone el centro de la escena. Elige Corte, Barrido, Fundido o Iris para la entrada de cada escena después de la primera. En **Texto**, activa **Texto propio en esta escena** para darle un mensaje distinto. El tipo de letra, la altura y el espectro son comunes al clip.
+5. Con **Plantilla** puedes descargar el diseño y volver a aplicarlo en otro proyecto. Descomprime los ejemplos antes de abrir un JSON. Por defecto, la plantilla omite los títulos. El editor ajusta los tiempos a la nueva duración y permite acercarlos a los golpes. Las escenas que necesiten imágenes se sustituyen por animaciones si el nuevo proyecto solo tiene audio. Para guardar también los originales, el sonido y la edición de B, usa el archivo de proyecto .ritmo.
+6. **Exportar clip** entrega el vídeo con la toma elegida. **Paquete** incluye las portadas, los formatos elegidos y una tabla de escenas con tiempos relativos al clip. Comprueba los textos y los cortes entre palabras antes de publicar.
+
+El [motor de montaje](docs/web/arrange.js) analiza la señal, las marcas, los cortes de plano y las zonas de voz y subtítulos disponibles. Optimiza la posición conjunta de los cambios visuales sin reordenar el metraje ni cortar la canción entre escenas. Admite hasta doce escenas por clip. Las sugerencias son editables y pueden requerir correcciones, sobre todo cuando hay voz y música en la misma pista. No requiere descargar modelos. En equipos con poca memoria, la primera reproducción de una animación puede tardar en arrancar.
+
 ## Clips para redes
 
 [**Abrir Clips**](https://gfriv.github.io/musicgenia-studio/#clips) · [Vinilo](https://gfriv.github.io/musicgenia-studio/clips/vinilo.mp4) · [Órbita](https://gfriv.github.io/musicgenia-studio/clips/orbita.mp4) · [Tríptico](https://gfriv.github.io/musicgenia-studio/clips/triptico.mp4)
 
-![Órbita en el editor de clips, con selector de escena e inicio](docs/web/preview-clips.webp)
+![Película en el editor de clips, con una secuencia sincronizada](docs/web/preview-clips.webp)
 
-**Prueba con una canción.** Pulsa **Importar**, abre tu MP3 o WAV como música y elige **Clips**. Los ejemplos Vinilo y Órbita se generaron en la web con el archivo «Brava», sin vídeo de entrada. Las animaciones reaccionan a las frecuencias y los acentos de la mezcla. También puedes probar Relieve y Estampa. Con metraje puedes mantener la imagen en Cartel o hacer un Tríptico de detalles a color.
+**Prueba con una canción.** Pulsa **Importar**, abre tu MP3 o WAV como música y elige **Clips**. Los ejemplos Vinilo y Órbita se generaron en la web con el archivo «Brava», sin vídeo de entrada. Las animaciones reaccionan a las frecuencias y los acentos de la mezcla. También puedes probar Relieve y Estampa. Con metraje, prueba Cartel, Tríptico, el negativo de Película y el collage a dos tintas de Eco.
 
 1. En **Fragmento** elige la duración. El editor busca hasta tres intervalos distintos. Compara los motivos y escucha cada uno. Arrastra la selección sobre la onda para desplazarla y ajusta el inicio fotograma a fotograma con las flechas junto al contador. **Todo** usa la duración del montaje actual.
 2. En **Diseño** prueba una escena, un color y un formato. En **Texto** escribe las dos líneas, cambia su altura o quítalas. Puedes activar el espectro y la pulsación del título por separado. El reproductor de Clips trabaja con la toma que estabas escuchando. Al volver conserva la posición de la mesa.
@@ -137,6 +152,7 @@ También puedes ejecutar las comprobaciones siguientes desde la raíz del proyec
 
 - `node tests/sequence.test.cjs` verifica el desplazamiento, los acentos, el pulso, el procesado, la referencia fija y la equivalencia del audio al elegir una toma.
 - `python tests/ritmo-ui.py --movie` recorre los tres modos, la comparación, la importación, las exportaciones y el diseño móvil. Verifica píxeles del título en un vídeo cuadrado. Abre un navegador aislado.
+- `node tests/arrange.test.cjs` verifica las propuestas de montaje e imán. `python tests/montage-ui.py --movie` prueba el editor, la aplicación de plantillas entre proyectos, dos vídeos y una exportación ZIP con tabla de escenas.
 - `node tests/highlights.test.cjs` prueba los fragmentos sugeridos, los silencios, la voz, los subtítulos y la respuesta del espectro.
 - `python tests/clips-ui.py --movie` prueba las escenas, la importación de un MP3, el ZIP, la reapertura del proyecto y la correspondencia entre portada y vídeo. `python tests/video-scenes.py` comprueba los tiempos de las escenas. Para las pruebas de vídeo instala NumPy e imageio-ffmpeg.
 - `python tests/project-ui.py --movie` prueba las dos mesas, preferencias, espectro, extensión de una canción, guardado y reapertura de archivos, subtítulos en el MP4 y tamaños de pantalla.

@@ -11,7 +11,8 @@ Imaginemos que el nombre del producto cae justo donde habría que cortar. La mel
 | Área | Qué cambia para quien edita |
 |---|---|
 | Bienvenida | Dos mesas para el mismo proyecto. Ritmo prioriza el vídeo y Onda 98 añade un analizador de espectro estéreo y un contador. |
-| Clips para redes | [Selección de fragmentos](docs/web/highlights.js), cuatro formatos, seis escenas según el tipo de material, movimiento al ritmo de la música y exportación por lotes de vídeo y portadas. |
+| Clips para redes | [Selección de fragmentos](docs/web/highlights.js), cuatro formatos, diez estilos según el tipo de material y exportación por lotes de vídeo y portadas. |
+| Montaje a compás | [Secuencia automática](docs/web/arrange.js) de hasta doce escenas, tres ritmos de corte, edición precisa de entradas y transiciones, comparación y plantillas reutilizables entre canciones. |
 | Edición musical | Ajuste global de la música a los cortes, escucha comparada, selección de fragmentos por energía y extensión con fundidos. |
 | Entrega | [Subtítulos](SUBTITULOS.md) manuales, SRT, VTT y transcripción opcional. Exportación MP4 a 25 fps con WebCodecs compatible o grabación en tiempo real. |
 | Secuencia | Revisión de fotogramas contiguos, forma de onda ampliada, desplazamiento musical en pasos de 40 ms y detección de pulsos y cortes. El encuadre social y el rótulo se conservan al exportar. |

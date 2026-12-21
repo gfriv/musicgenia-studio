@@ -654,7 +654,7 @@ const Ritmo=(()=>{
  return {finishReview:()=>toggleReview(false),start,mode,initial,clock,refresh,opened,propose,cues,review,order,label:cuesLabel,typeArt,windowRect}
 })();
 Ritmo.start().then(()=>{
- if(location.hash!=='#clips'||!st)return;
+ if(!['#clips','#montaje'].includes(location.hash)||!st)return;
  const open=()=>window.Clips.open();
  if($('intro').open)$('intro').addEventListener('close',open,{once:true});
  else open()

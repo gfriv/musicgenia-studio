@@ -10,9 +10,9 @@ window.ClipArt=(()=>{
   ['#061f19','#70ffae','#13b092','Jade'],
   ['#171616','#fffbe9','#afadae','Plata']
  ];
- const labels={cover:'Cartel',split:'Tríptico',vinyl:'Vinilo',orbit:'Órbita',pulse:'Relieve',print:'Estampa'};
- const isVideo=style=>style==='cover'||style==='split';
- const styles=video=>video?['cover','split','vinyl','orbit']:['vinyl','orbit','pulse','print'];
+ const labels={cover:'Cartel',split:'Tríptico',vinyl:'Vinilo',orbit:'Órbita',pulse:'Relieve',print:'Estampa',film:'Película',echo:'Eco',tape:'Casete',drive:'Ruta'};
+ const isVideo=style=>['cover','split','film','echo'].includes(style);
+ const styles=video=>video?['cover','film','echo','split','vinyl','orbit','tape','drive']:['vinyl','orbit','tape','drive','pulse','print'];
  const clip=(n,a=0,b=1)=>Math.max(a,Math.min(n,b));
  const pi=Math.PI;
  function frame(g,v,x,y,w,h,focus,zoom=1){
@@ -98,7 +98,31 @@ window.ClipArt=(()=>{
     const fact=Math.min(1,max/Math.max(1,g.measureText(value).width));
     g.font=style+' '+size*fact+'px '+family
    };
-   const head=o.title.toUpperCase();
+   const head=o.face==='print'?o.title:o.title.toUpperCase();
+   if(o.face==='lcd'){
+    g.font='700 '+unit*.14+'px Oxanium, monospace';
+    if(head){
+     fit('700',unit*.166,'Oxanium, monospace',head,w*.82);
+     const width=g.measureText(head).width+.046*unit;
+     g.fillStyle=p[1];g.fillRect(-width/2,-unit*.153,width,unit*.20);
+     g.shadowColor='transparent';g.fillStyle=p[0];g.fillText(head,0,0)
+    }
+    if(o.line){
+     const label=o.line.toUpperCase();
+     g.fillStyle='#fffcf5';fit('700',unit*.078,'Oxanium, monospace',label,w*.78);
+     g.fillText(label,0,head?unit*.138:0)
+    }
+    g.restore();return
+   }
+   if(o.face==='print'){
+    if(head){fit('italic 590',unit*.202,'Display, serif',head,w*.84);g.fillText(head,0,0)}
+    if(o.line){
+     const label=o.line.toUpperCase();
+     fit('800',unit*.09,'Barlow, sans-serif',label,w*.77);
+     g.fillStyle=p[1];g.fillText(label,0,head?unit*.111:0)
+    }
+    g.restore();return
+   }
    if(head){
     fit('800',unit*.253,'Barlow, sans-serif',head,w*.87);
     g.fillText(head,0,0)
@@ -125,12 +149,18 @@ window.ClipArt=(()=>{
   g.save();
   try{
    g.fillStyle=p[0];g.fillRect(0,0,w,h);
-   if(isVideo(o.style))footage(g,v,w,h,o,p,s);
+   if(o.style==='film'||o.style==='echo'){
+    if(v?.videoWidth&&v.readyState>=2)window.Looks.draw(g,v,o.style,t,s,p.slice(0,3),o.focus/100)
+   }else if(o.style==='drive'||o.style==='tape')window.Afterdark.draw(g,o.style,t,s,p.slice(0,3));
+   else if(isVideo(o.style))footage(g,v,w,h,o,p,s);
    else if(o.style==='pulse')field(g,w,h,t,s,p);
    else if(o.style==='print')print(g,w,h,t,s,p);
    else window.Pressing.draw(g,o.style,t,s,p.slice(0,3));
   }finally{g.restore()}
-  if(artOnly)return;
+  if(!artOnly)titles(g,t,o,s,caption)
+ }
+ function titles(g,t,o,s,caption){
+  const {width:w,height:h}=g.canvas,p=colors[o.palette];
   g.save();
   try{
    text(g,w,h,o,s,p);
@@ -138,5 +168,5 @@ window.ClipArt=(()=>{
    if(o.subs&&caption?.subtitles)window.Subtitles?.draw(g,caption,t)
   }finally{g.restore()}
  }
- return {styles,labels,sizes,colors,draw,isVideo}
+ return {styles,labels,sizes,colors,draw,isVideo,titles}
 })();

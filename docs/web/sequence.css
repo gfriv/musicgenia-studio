@@ -1,0 +1,160 @@
+/* Visual arrangement and scene rail. */
+#clips #storySwitch,#clips #directorTabs{display:flex;align-items:center;gap:4px;padding:4px;background:#0606064a;box-shadow:0 0 0 1px var(--hair);border-radius:7px;margin:2px 0 18px}
+#clips #storySwitch button,#clips #directorTabs button{flex:1;font-size:13px;font-weight:650;gap:6px;min-height:0;padding:9px 5px}
+#clips #storySwitch [aria-pressed=true],#clips #directorTabs [aria-pressed=true]{color:#16150f;background:#fbf9f1}
+#clips #storySwitch #autoCut{color:var(--hi)}
+#clips #storySwitch #autoCut[aria-pressed=true],#clips #directorTabs [aria-pressed=true]{color:#121211;background:var(--hi)}
+#clips #storySwitch svg{width:15px;height:15px}
+#clips #clipArt .clipHeading{margin-top:15px;margin-bottom:12px}
+#clips #clipArt #storySwitch+.clipHeading{margin-top:0}
+#clips #clipScenes{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}
+#clips [data-scene]{font-size:13px;gap:6px}
+#clips [data-scene] canvas{aspect-ratio:1.28;max-height:10vh}
+#clips [data-scene][aria-pressed=true]::after{top:5px;right:5px;width:8px;height:8px}
+#clips #typeFaces{margin-bottom:10px}
+#clips:not(.directorOn) :is(#mixInspector,#directorTabs,#ownText,[data-page=mix]){display:none}
+#clips #ownText{margin:8px 0 12px}
+#clips.directorOn{grid-template-areas:'top top top' 'art stage options' 'rail rail rail' 'transport transport transport';
+ grid-template-rows:clamp(56px,7.6vh,78px) minmax(0,1fr) clamp(74px,10.7vh,112px) clamp(76px,10.5vh,110px)}
+#clips #clipOptions #mixInspector .clipHeading h2{font-size:clamp(15px,1.15vw,19px)}
+#clips #mixInspector .clipHeading{gap:4px}
+#clips #newTake{border:1px solid var(--hair);font-size:12px;gap:5px;min-height:0;padding:7px}
+#clips #newTake svg{width:14px;height:14px}
+#clips .takeNote{font-size:12px;line-height:1.42;margin:10px 0}
+#clips #sceneInfo{margin:clamp(12px,2.4vh,24px) 0 10px;display:flex;align-items:center;gap:14px;border-top:1px solid var(--hair);padding-top:clamp(13px,2.4vh,23px)}
+#sceneNumber{font:600 44px/.97 Barlow;color:var(--hi)}
+#clips #sceneName{display:block;font:670 16px/1.26 DM}
+#clips #sceneReason{display:block;color:var(--faint);font-size:13px;line-height:1.5}
+#clips #pieceTools,#clips #sceneTime,#clips #transitionPicker{display:flex;gap:9px;align-items:center;justify-content:space-between;margin-block:16px}
+#clips #sceneTime span{margin-right:auto;color:var(--faint)}
+#clips #sceneAt{min-width:64px;text-align:center;color:var(--hi)}
+#clips #sceneTime button,#clips #pieceTools button,#clips #transitionPicker select{background:var(--field);border:1px solid var(--hair);border-radius:4px;color:inherit;min-height:0;padding:8px}
+#clips #sceneTime button{padding:5px}
+#clips #pieceTools button{flex:1;font-size:13px}
+#clips #pieceTools button:hover,#clips #sceneTime button:hover{color:var(--hi)}
+#clips #transitionPicker select{color:#fffaf0;width:54%;font-size:14px}
+#clips #transitionPicker select:disabled{opacity:.55}
+#clips #compareCut{position:absolute;z-index:2;right:12px;top:12px;background:#0e0e0ecf;border:1px solid #ffffff3b;border-radius:4px;font-size:12px;gap:7px;padding:8px 10px;min-height:0}
+#clips #compareCut[aria-pressed=true]{color:#111;background:var(--hi)}
+#clips.comparing #railHost{opacity:.5}
+#clips #cutRail{grid-area:rail;display:flex;gap:20px;align-items:stretch;padding:10px var(--edge);background:var(--field);border-top:1px solid var(--hair)}
+#railHeader{display:flex;flex-direction:column;justify-content:space-evenly;flex:0 0 96px}
+#cutCount{font:600 20px/1 Barlow;white-space:nowrap;letter-spacing:-.02em}
+#railHeader>div+div{display:flex;gap:6px}
+#clips #railHeader button{font-size:13px;min-height:0;padding:6px 11px;background:var(--base);border:1px solid var(--hair)}
+#clips #railHeader button svg{width:15px;height:15px}
+#railHost{position:relative;flex:1;min-width:0;margin-inline:1px 5px}
+#cutCells{position:absolute;inset:0}
+#clips [data-piece]{display:block;position:absolute;top:0;bottom:0;padding:0;overflow:hidden;border-radius:6px;background:#0b0a09;border:2px solid var(--field);text-align:left}
+#clips [data-piece][aria-pressed=true]{border-color:var(--hi)}
+#clips [data-piece] canvas{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;opacity:.77}
+#clips [data-piece]>span{position:absolute;inset:0;font:650 13px/1.2 DM;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;padding:7px 10px;color:#fffcf5;background:linear-gradient(24deg,#0b0a0aee,#07070712)}
+#clips [data-piece]:hover>span{background:linear-gradient(24deg,#15120ddd,transparent)}
+#clips [data-piece][aria-pressed=true] b{color:var(--hi)}
+#clips [data-piece] time{color:#fffc;line-height:1.12;font-size:11px}
+#clips .cutGrip{position:absolute;top:0;bottom:0;width:17px;margin-left:-8.5px;z-index:2;cursor:ew-resize;touch-action:none;display:grid;place-items:center}
+.cutGrip::after{content:'';background:var(--base);border:1px solid #fff9;border-radius:3px;height:18px;width:5px}
+.cutGrip:hover::after{background:var(--hi);border-color:#151513}
+#railHead{position:absolute;z-index:3;top:-3px;bottom:-3px;background:#fff;box-shadow:0 0 2px #1117;width:2px;pointer-events:none}
+#railHead:before{content:'';position:absolute;width:10px;height:9px;top:0;left:-4px;clip-path:polygon(0 0,100% 0,100% 50%,50% 100%,0 50%);background:#fff}
+[data-skin=retro] #clips :is(#directorTabs,#storySwitch){box-shadow:var(--recess);border-radius:1px;background:#181f30}
+[data-skin=retro] #clips :is(#storySwitch,#directorTabs) button{box-shadow:var(--bevel);border-radius:2px;font-family:Oxanium,DM}
+[data-skin=retro] #clips :is(#directorTabs,#storySwitch) [aria-pressed=true],[data-skin=retro] #clips #storySwitch #autoCut[aria-pressed=true]{background:#102a25;color:#77ffc1;box-shadow:var(--recess)}
+[data-skin=retro] #clips #cutRail{background:linear-gradient(#31374b,#252a3b)}
+[data-skin=retro] #clips #railHeader button{box-shadow:var(--bevel)}
+[data-skin=retro] #clips #sceneNumber{font-family:Oxanium}
+@media(min-width:921px){
+ #clips.directorOn:not([data-inspector=mix]) #mixInspector,#clips.directorOn:not([data-inspector=part]) #clipPart,#clips.directorOn:not([data-inspector=type]) #clipType{display:none}
+ #clips.directorOn #clipType{margin-top:0}
+}
+@media(min-width:921px) and (max-width:1120px){
+ #clips #storySwitch button{font-size:12px}
+ #clips #storySwitch svg{display:none}
+ #clips #directorTabs button{font-size:12px;padding-inline:4px}
+ #clips #mixInspector .clipHeading h2{font-size:14px}
+ #clips #newTake{font-size:11px}
+ #clips #pieceTools button{font-size:12px}
+}
+@media(min-width:921px) and (max-height:815px){
+ #clips .clipPanel{padding-block:12px}
+ #clips #storySwitch,#clips #directorTabs{margin-bottom:12px}
+ #clips #clipArt .clipHeading{margin:12px 0 8px}
+ #clips [data-scene] canvas{max-height:7.8vh}
+ #clips #clipScenes{gap:9px}
+ #clips [data-scene]{gap:4px;font-size:12px}
+ #clips [data-swatch]{max-width:30px}
+ #clips #clipArt :is(.clipCheck,.clipSlide){margin-top:9px}
+ #clips #sceneTime,#clips #transitionPicker,#clips #pieceTools{margin:12px 0}
+ #clips #clipOffset{margin-block:5px}
+ #clips #clipType .clipHeading{margin-block:8px}
+ #clips #typeFaces{margin-bottom:8px}
+ #clips [data-moment]{padding-block:6px}
+}
+@media(max-width:920px){
+ #clips.directorOn{grid-template-columns:100%;grid-template-rows:53px minmax(0,1.12fr) 59px 48px 39px minmax(0,1fr);grid-template-areas:'top' 'stage' 'rail' 'transport' 'tabs' 'opt'}
+ #clips #directorTabs,#clips:not([data-clip-page=mix]) #mixInspector{display:none}
+ #clips #clipTabs{gap:3px}
+ #clips #clipTabs button{padding-inline:2px}
+ #clips #storySwitch{margin:2px 0 11px}
+ #clips #clipArt .clipHeading{margin-block:11px 8px}
+ #clips #clipScenes{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 9px}
+ #clips [data-scene] canvas{aspect-ratio:1.43;max-height:11vh}
+ #clips #cutRail{padding:6px 9px;gap:7px}
+ #railHeader{flex-basis:54px}
+ #railHeader>div+div{gap:4px}
+ #clips #railHeader button{padding:4px 5px}
+ #clips #railHeader button svg{width:13px;height:13px}
+ #cutCount{font-size:14px}
+ #clips [data-piece]>span{font-size:11px;padding:3px 4px;overflow:hidden}
+ #clips [data-piece] b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ #clips [data-piece] time{display:none}
+ #clips .cutGrip{width:13px;margin-left:-6.5px}
+ #clips #compareCut{right:7px;top:8px;padding:7px;font-size:11px}
+ #clips #compareCut:not([aria-pressed=true]) span{display:none}
+ #clips #pieceTools,#clips #sceneTime,#clips #transitionPicker,#clips #sceneInfo{margin-block:9px}
+ #clips .takeNote{font-size:12px;margin:5px 0}
+ #clips #sceneInfo{padding-top:10px}
+ #clips.directorOn #clipPlay{width:32px;height:32px}
+ #clips #sceneNumber{font-size:34px}
+}
+@media(max-width:920px) and (max-height:530px){
+ #clips.directorOn{grid-template-areas:'top top' 'stage tabs' 'stage opt' 'rail rail' 'transport transport';grid-template-columns:minmax(0,1fr) minmax(295px,47%);grid-template-rows:46px 39px minmax(0,1fr) 48px 44px}
+ #clips #cutCount{display:none}
+ #clips #clipTabs button{font-size:12px}
+}
+@media(max-width:365px){#clips #clipTabs button{font-size:12px}}
+
+
+#clips #styleFile{color:var(--faint);font-size:12px;gap:6px;min-height:0;padding:2px 0}
+#clips #styleFile:hover{color:var(--hi)}
+#clips #styleFile svg{width:14px;height:14px}
+#clipTemplate{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:#090909c7;backdrop-filter:blur(8px)}
+#clipTemplate>div{background:var(--base);border:1px solid var(--hair);border-radius:8px;max-width:min(94vw,474px);width:100%;padding:18px 24px;max-height:94dvh;overflow-y:auto;box-shadow:0 10px 70px #0007}
+#clipTemplate .clipHeading{margin-bottom:8px}
+#clips #clipTemplate .clipCheck{font-size:14px}
+#clips #clipTemplate input{flex-shrink:0}
+#clips #clipTemplate :is(#saveTemplate,#readTemplate,#undoTemplate){border:1px solid var(--hair);width:100%;font-size:14px;min-height:42px;margin-block:12px 0;white-space:normal}
+#clips #clipTemplate #saveTemplate{background:var(--hi);color:var(--base)}
+#presetLine{margin:21px 0 16px;border-top:1px solid var(--hair)}
+#clips #templateStatus{color:var(--hi)}
+#clipOptions,#clipArt,#clipTemplate>div{overscroll-behavior:contain}
+@media(min-width:921px){
+ #clips.directorOn #clipArt{padding-block:clamp(10px,1.8vh,19px)}
+ #clips.directorOn #clipArt .clipHeading{margin:11px 0 8px}
+ #clips.directorOn #clipArt #storySwitch+.clipHeading{margin-top:0}
+ #clips.directorOn #storySwitch{margin-bottom:13px}
+ #clips.directorOn #clipScenes{gap:10px}
+ #clips.directorOn [data-scene] canvas{max-height:8.25vh}
+ #clips.directorOn #clipArt :is(.clipCheck,.clipSlide){margin-top:11px}
+}
+@media(min-width:921px) and (max-height:815px){
+ #clips.directorOn #clipArt{padding-block:9px}
+ #clips.directorOn [data-scene] canvas{max-height:6.25vh}
+ #clips.directorOn #clipArt .clipHeading{margin:8px 0 6px}
+ #clips.directorOn #storySwitch{margin-bottom:7px}
+ #clips.directorOn #storySwitch button{padding-block:7px}
+ #clips.directorOn #clipArt :is(.clipCheck,.clipSlide){margin-top:7px}
+}
+@media(max-width:920px){#clips #clipArt .clipHeading{margin-top:10px}}
+
+[data-skin=retro] #clips :is(#paceTools,#clipLengths,#typeFaces,#clipAspects) button[aria-pressed=true]{color:var(--hi);background:#102922;box-shadow:inset 1px 2px 6px #0008;text-shadow:none}
