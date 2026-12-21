@@ -407,11 +407,61 @@ const StudioWeb=(()=>{
    for(let k=0;k<2;k++)song[k][i]+=w*(arr[k][i]-song[k][i])
   }
  }
+ // Select a continuous musical excerpt. If the recording is shorter, prefer
+ // complete 4/4 bars and find the quietest discontinuity within that period.
+ function musicalExcerpt(buf,seconds,start=0){
+  const n=Math.round(seconds*rate),available=buf[0].length;
+  const offset=Math.min(Math.max(0,available-12000),Math.round(Math.max(0,start)*rate));
+  const src=buf.map(x=>x.subarray(offset)),total=available-offset;
+  if(total>=n||total<2400)return adapt(src,seconds,seconds,true);
+  let length=total;
+  while(length>4800&&Math.abs(src[0][length-1])+Math.abs(src[1][length-1])<.0001)length--;
+  const {bpm}=pulse(src),beat=bpm?Math.round(rate*60/bpm):0;
+  const blend=Math.min(Math.round(rate*.076),Math.floor(length*.14));
+  // Leave search space before and after the repeating section. Keep the
+  // attack of the recording, even when the chosen return point is later.
+  let period=0;
+  if(beat)for(const beats of [4,2,1]){
+   const block=beat*beats;
+   period=Math.floor((length-blend)/block)*block;
+   if(period>=length*.48)break
+  }
+  if(!(period>blend))period=Math.floor(length*.8);
+  let best=Infinity,at=0;
+  const gap=length-blend-period,step=Math.max(48,Math.floor(gap/220));
+  for(let off=0;off<=gap;off+=step){
+   let d=0,a=0,b=0;
+   for(const x of src)for(let k=off;k<off+blend;k+=10){
+    const l=x[k],r=x[k+period];d+=(l-r)**2;a+=l*l;b+=r*r
+   }
+   const loss=(d+.2*Math.abs(a-b))/(a+b+1e-8)+(a+b<1e-6?2:0)+.07*(1-off/(gap+1));
+   if(loss<best){best=loss;at=off}
+  }
+  const out=pair(n);
+  for(let ch=0;ch<2;ch++){
+   const x=src[ch],y=out[ch];
+   y.set(x.subarray(0,at+period));
+   for(let j=at+period;j<n;j+=period){
+    const count=Math.min(period,n-j);
+    for(let i=0;i<Math.min(blend,count);i++){
+     const w=smooth(i/(blend-1));
+     y[j+i]=x[at+period+i]*(1-w)+x[at+i]*w
+    }
+    if(count>blend)y.set(x.subarray(at+blend,at+count),j+blend)
+   }
+   for(let j=0;j<960;j++){y[j]*=j/960;y[n-1-j]*=j/960}
+  }
+  return out
+ }
+ function songSlice(s,p){
+  const src=p.files[s.trackKey||'track']||p.files.track;
+  return level(s.fitMusic?musicalExcerpt(src,s.duration,s.songStart||0):adapt(src,s.duration,p.duration))
+ }
  async function instrument(s,p,shots,raw){
   const {key,duration:d}=s,demo=p.mode==='demo',orig=p.duration;
   let song;
   if(s.engine==='ace')song=level(adapt(await asset('ace.mp3'),d,30));
-  else if(s.engine==='track'&&p.files?.track)song=level(adapt(p.files[s.trackKey]||raw,d,orig));
+  else if(s.engine==='track'&&p.files?.track)song=songSlice(s,p);
   else if(demo&&s.seed===51&&s.energy===65&&s.engine==='score'&&!customScore(s))song=adapt(raw,d,orig);
   else song=synth(s,shots);
   // Keep the entire edit history. Materialize each distinct source at most once.
@@ -583,7 +633,7 @@ const StudioWeb=(()=>{
    const ctx=await channels(ref,s);
    // Changing only gain, solo, region, voice or fades never resynthesizes music.
    ctx.raw=ref.raw;
-   const signature=JSON.stringify([key,d,s.engine,s.trackKey,s.energy,s.seed,s.styleOverride,s.tempo,s.texture,s.swing,s.edits,shots]);
+   const signature=JSON.stringify([key,d,s.engine,s.trackKey,!!s.fitMusic,s.songStart,s.energy,s.seed,s.styleOverride,s.tempo,s.texture,s.swing,s.edits,shots]);
    const cached=signature===arrangement?.signature;
    ctx.dry=cached?arrangement.dry:await instrument(s,p,shots,ref.raw);
    const controls=JSON.stringify([s.offsetFrames,s.padHits,s.warmth,s.width]);
@@ -636,7 +686,7 @@ const StudioWeb=(()=>{
     let label=st.engine==='track'?p.trackNames?.[st.trackKey||'track']:'Montaje actual';
     const key=others[id-1];
     if(id&&key){
-     Object.assign(s,{engine:'track',trackKey:key,styleOverride:'',texture:'original',tempo:0,swing:0,edits:[],start:0,end:s.duration});
+     Object.assign(s,{engine:'track',trackKey:key,songStart:0,styleOverride:'',texture:'original',tempo:0,swing:0,edits:[],start:0,end:s.duration});
      label=p.trackNames[key]
     }else if(id){
      const variant=1+(previous+id-1)%3;
@@ -689,6 +739,8 @@ const StudioWeb=(()=>{
   let p={key,title:name.replace(/\.[^.]+$/,'').slice(0,65),video:hasVideo,source,mode:'file',duration:Math.min(60,Math.round(duration*100)/100),style,files,original:duration,track:!!files.track,trackNames};
   p.shortMusic=Object.keys(trackNames).some(k=>files[k][0].length/48000<p.duration-.05);
   p.noVoice=hasVideo&&mode==='clean'&&!files.voice;
+  p.inputMode=mode;
+  p.materials=['source','track','track2','track3','voice','fx'].map(slot=>({slot,file:form.get(slot)})).filter(m=>m.file?.size>0);
   imports.set(key,p);return p
  }
  async function zip(m){
@@ -697,5 +749,11 @@ const StudioWeb=(()=>{
   o['creditos.txt']=new Uint8Array(await (await fetch(m.state.key==='azotea'?'media/ritmo-credits.md':'media/credits.md')).arrayBuffer());
   return new Blob([fflate.zipSync(o,{level:0})],{type:'application/zip'})
  }
- return {render,labReport,localFile,zip,compatible,time,liveTakes,keepLive,pulse,detectCuts}
+ // Render a disposable comparison without replacing the open mix or its cache.
+ function preview(s,d){return mix({...d.ctx,s},sequence(d.ctx.dry,s),'B')}
+ function release(p){
+  if(imports.get(p.key)!==p)return;
+  imports.delete(p.key);if(p.source)URL.revokeObjectURL(p.source)
+ }
+ return {musicalExcerpt,songSlice,preview,release,render,labReport,localFile,zip,compatible,time,liveTakes,keepLive,pulse,detectCuts}
 })();

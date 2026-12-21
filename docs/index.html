@@ -1,14 +1,25 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MusicGenia · Ritmo</title><meta name="theme-color" content="#151312">
-<link rel="icon" href="web/mark.svg"><link rel="stylesheet" href="web/style.css?v=4.0">
-<link rel="stylesheet" href="web/ritmo.css?v=4.0">
-<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=4.0"></script><script defer src="web/browser.js?v=4.0"></script><script defer src="web/video.js?v=4.0"></script><script defer src="web/fflate.js"></script><script defer src="web/jepa-ui.js?v=4.0"></script><script defer src="web/app.js?v=4.0"></script><script defer src="web/console.js?v=4.0"></script><script defer src="web/directors.js?v=4.0"></script><script defer src="web/ritmo.js?v=4.0"></script></head>
+<link rel="icon" href="web/mark.svg"><link rel="stylesheet" href="web/style.css?v=5.0">
+<link rel="stylesheet" href="web/ritmo.css?v=5.0">
+<link rel="stylesheet" href="web/edition.css?v=5.0">
+<link rel="stylesheet" href="web/autosync.css?v=5.0">
+<link rel="stylesheet" href="web/subtitles.css?v=5.0">
+<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=5.0"></script><script defer src="web/browser.js?v=5.0"></script><script defer src="web/video.js?v=5.0"></script><script defer src="web/fflate.js"></script><script defer src="web/jepa-ui.js?v=5.0"></script><script defer src="web/app.js?v=5.0"></script><script defer src="web/console.js?v=5.0"></script><script defer src="web/directors.js?v=5.0"></script><script defer src="web/project-file.js?v=5.0"></script>
+<script defer src="web/autosync.js?v=5.0"></script>
+<script defer src="web/subtitles.js?v=5.0"></script>
+<link rel="stylesheet" href="web/onda.css?v=5.0">
+<script defer src="web/design.js?v=5.0"></script>
+<script defer src="web/spectrum.js?v=5.0"></script>
+<script defer src="web/ritmo.js?v=5.0"></script></head>
 <body data-mode="seq">
 <header>
- <div class="brand"><img alt="" src="web/mark.svg"><span>MusicGenia</span></div>
+ <button id="designs" class="brand" title="Cambiar diseño o ver la bienvenida" aria-label="Cambiar diseño"><img alt="" src="web/mark.svg"><span>MusicGenia</span><i data-lucide="palette"></i></button>
  <nav><button id="shelf" aria-label="Proyectos" aria-expanded="false" aria-controls="library"><span id="projectName">Azotea Club</span><small id="count">05</small><i data-lucide="chevron-down"></i></button>
- <div id="library" hidden><div class="eyebrow">Biblioteca de proyectos</div><div id="projects"></div></div></nav>
+ <div id="library" hidden>
+ <div id="libraryTools"><button id="openProject"><i data-lucide="folder-open"></i>Abrir .ritmo</button><button id="saveProject"><i data-lucide="save"></i>Guardar</button></div>
+ <input hidden type="file" id="projectInput" accept=".ritmo"><div class="eyebrow">Biblioteca de proyectos</div><div id="projects"></div></div></nav>
  <button id="import" title="Importar material propio"><i data-lucide="folder-plus"></i><span>Importar</span></button>
  <div id="modes" role="group" aria-label="Vista de montaje">
  <button data-mode="seq" aria-pressed="true"><i data-lucide="gallery-horizontal-end"></i>Secuencia</button>
@@ -22,6 +33,16 @@
  <button id="help" class="icon" title="Guía rápida"><i data-lucide="circle-help"></i></button>
  <button id="export" class="primary">Exportar<i data-lucide="arrow-up-right"></i></button>
 </header>
+<div id="waveDeck" aria-label="Monitor de señal">
+ <div class="ondaMark"><b>ONDA <em>98</em></b><small>ESTÉREO · 48 kHz</small></div>
+ <div class="ledDisplay">
+  <div class="displayTime"><i id="ledPlay"></i><output id="ledTime">00:00</output><small id="centis">00</small></div>
+  <canvas id="ledScope" aria-label="Espectro de la mezcla"></canvas>
+  <div id="station"><b id="ledSong">BRAVA</b><div><span id="ledTempo">120 BPM</span> &nbsp; <span id="ledGain">— LUFS</span></div></div>
+ </div>
+ <div class="ribbon"><div id="seekLabels"></div><input id="retroSeek" type="range" min="0" max="16" value="0" step=".01" aria-label="Posición en la cinta"></div>
+ <div class="gridSpeaker"></div>
+</div>
 <main>
  <section id="screen">
   <div id="cinema">
@@ -33,9 +54,9 @@
    <div class="row"><div class="options"></div><button class="audition"><i data-lucide="headphones"></i>A ciegas</button></div>
   </div>
   <div id="monitor" role="group" aria-label="Visor de vídeo">
-   <div id="framing"><span id="ratio"></span><i></i><i></i><i></i><i></i><canvas id="caption"></canvas><div id="safety" hidden></div></div><div id="deck"></div><div class="view"><div id="views"><button id="toDeck" class="selected"><i data-lucide="disc-3"></i>Plato 3D</button><button id="toFilm"><i data-lucide="film"></i>Vídeo</button></div><button id="angle" class="icon" title="Cambiar ángulo del tocadiscos" aria-pressed="false"><i data-lucide="orbit"></i></button></div><video muted playsinline preload="auto" id="film" poster="media/azotea.jpg" hidden></video><div id="still" hidden></div>
+   <div id="framing"><span id="ratio"></span><i></i><i></i><i></i><i></i><canvas id="caption"></canvas><canvas id="subLayer" aria-hidden="true"></canvas><div id="safety" hidden></div></div><div id="deck"></div><div class="view"><div id="views"><button id="toDeck" class="selected"><i data-lucide="disc-3"></i>Plato 3D</button><button id="toFilm"><i data-lucide="film"></i>Vídeo</button></div><button id="angle" class="icon" title="Cambiar ángulo del tocadiscos" aria-pressed="false"><i data-lucide="orbit"></i></button></div><video muted playsinline preload="auto" id="film" poster="media/azotea.jpg" hidden></video><div id="still" hidden></div>
   <div id="radioArt" hidden><div id="vinyl"></div><div><small>SOLO AUDIO</small><h1 id="audiotitle">Café Bruma</h1><canvas id="meter" width="360" height="62"></canvas></div></div>
-  <div id="busy" hidden><div class="loader"></div><b id="operation"></b><span id="elapsed"></span></div></div>
+  <div id="busy" hidden role="status"><div class="loader"></div><b id="operation"></b><span id="elapsed"></span><progress id="encodingBar" max="1" hidden></progress><button id="cancelMovie" hidden>Cancelar</button></div></div>
   <div class="reel future"></div>
   <div id="pads">
    <div class="scope"><div class="row"><b id="cueTitle">Acentos</b><button id="editCues" title="Editar acentos"><i data-lucide="list-music"></i><span id="numCues">0</span></button><span class="space"></span><span id="keyTime" class="mono"></span></div><canvas id="keyWave"></canvas></div>
@@ -50,6 +71,14 @@
   </div>
   <section id="detail" aria-label="Sincronización">
    <canvas id="precision" role="slider" aria-label="Desplazar música en fotogramas" aria-valuemin="-50" aria-valuemax="50" tabindex="0"></canvas>
+   <div id="musicTools" class="underWave">
+    <button id="autoSync" title="Sincronizar todos los cortes con la música"><i data-lucide="scan-line"></i><span>Sincronizar</span></button>
+    <button id="fitTrack" title="Elegir fragmento o extender la canción"><i data-lucide="audio-lines"></i><span>Fragmento</span></button>
+   </div>
+   <div class="underWave" id="pictureTools">
+    <button id="subsBtn" title="Subtítulos"><i data-lucide="captions"></i><span>Subtítulos</span></button>
+    <button id="typeBtn" title="Formato, título y zonas seguras"><i data-lucide="type"></i><span>Formato</span></button>
+   </div>
    <div id="nudge">
     <button id="advance" aria-label="Adelantar un fotograma"><i data-lucide="chevron-left"></i></button>
     <button id="frameOffset" title="Restablecer posición original">0 fot.</button>
@@ -63,7 +92,7 @@
    <div id="clock"><b id="at">00:00.0</b> <span>/</span> <span id="length">00:30.0</span></div>
    <span class="space"></span>
    <div id="quick"><button class="audition" title="Comparar a igual sonoridad"><i data-lucide="headphones"></i>A ciegas</button><button id="align" title="Llevar el pulso musical más cercano al cabezal"><i data-lucide="magnet"></i>Al pulso</button><button id="accept" hidden><i data-lucide="check"></i>Aplicar</button><label class="balance"></label></div>
-   <div class="right"><button class="icon" id="typeBtn" title="Formato, título y zonas seguras"><i data-lucide="type"></i></button><button class="icon" id="volume" title="Silenciar monitor"><i data-lucide="volume-2"></i></button><input id="master" aria-label="Nivel de escucha" type="range" min="0" max="100" value="86"><button id="full" class="icon" title="Pantalla completa"><i data-lucide="maximize"></i></button></div>
+   <div class="right"><button class="icon" id="toolbox" title="Herramientas de montaje"><i data-lucide="panels-top-left"></i></button><button class="icon" id="volume" title="Silenciar monitor"><i data-lucide="volume-2"></i></button><input id="master" aria-label="Nivel de escucha" type="range" min="0" max="100" value="86"><button id="full" class="icon" title="Pantalla completa"><i data-lucide="maximize"></i></button></div>
   </div>
  </section>
  <aside>
@@ -107,4 +136,21 @@
  <p id="jeNotice"></p>
  <button id="minJE" class="plain">Minimizar</button> <button id="jeStop" class="outline">Cancelar análisis</button>
 </dialog>
-<div id="toast" role="status" hidden></div></body></html>
+<div id="toast" role="status" hidden></div><dialog id="intro" aria-labelledby="welcomeTitle" aria-describedby="welcomeText">
+ <div class="helloLogo"><img src="web/mark.svg" alt="">MusicGenia <button id="welcomeClose" title="Continuar con el diseño actual" aria-label="Cerrar"><i data-lucide="x"></i></button></div>
+ <h1 id="welcomeTitle">Elige tu mesa de edición</h1>
+ <p id="welcomeText" class="helloCopy">Abre un vídeo y añade tu música o prueba el ejemplo. Arrastra la onda para sincronizar un corte, marca acentos en Teclas y exporta el resultado.</p>
+ <div id="skinCards">
+  <button data-choose="current" aria-label="Entrar en Ritmo">
+   <img alt="Vista previa del editor Ritmo" src="web/preview-ritmo.webp">
+   <span><b>Ritmo</b><em>Actual</em><i data-lucide="arrow-up-right"></i></span>
+   <small>El vídeo y la onda en primer plano.</small>
+  </button>
+  <button data-choose="retro" aria-label="Entrar en Onda 98">
+   <img alt="Vista previa del editor Onda 98" src="web/preview-onda.webp">
+   <span><b>Onda 98</b><em>Retro</em><i data-lucide="arrow-up-right"></i></span>
+   <small>Botones metálicos y espectro en vivo.</small>
+  </button>
+ </div>
+ <div class="helloBottom"><label><input id="skipIntro" type="checkbox">No mostrar al iniciar</label><span><i data-lucide="palette"></i>Cambia de diseño desde el logo.</span></div>
+</dialog><div id="dropTarget" hidden><div><i data-lucide="folder-input"></i>Suelta tu vídeo, música o proyecto .ritmo</div></div></body></html>

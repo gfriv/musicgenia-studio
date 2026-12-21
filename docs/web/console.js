@@ -27,11 +27,15 @@ click('redo',redo);
 function resizeCut(n,d){
  const from=n.duration;
  n.cuts??={};
- n.cuts[from]={start:n.start,end:n.end,edits:copy(n.edits),automation:copy(n.automation),markers:copy(n.markers||[]),padHits:copy(n.padHits||[])};
+ n.cuts[from]={start:n.start,end:n.end,edits:copy(n.edits),automation:copy(n.automation),markers:copy(n.markers||[]),padHits:copy(n.padHits||[]),subtitles:copy(n.caption?.subtitles||null)};
  let prev=n.cuts[d];
- if(prev){Object.assign(n,copy(prev))}
+ if(prev){
+  const {subtitles,...region}=copy(prev);Object.assign(n,region);
+  if(n.caption||subtitles)n.caption={...n.caption,subtitles:subtitles||null}
+ }
  else{
   // Preserve the two retained source intervals on the first shorter cut.
+  if(n.caption?.subtitles)n.caption=Subtitles.resize(n.caption,from,d);
   const keep=d*.52,tail=from-d+keep;
   const projectZones=zones=>zones.flatMap(([a,b,v])=>{
    const out=[];if(a<keep)out.push([a,Math.min(b,keep),v]);if(b>tail)out.push([Math.max(tail,a)-from+d,b-from+d,v]);return out;
@@ -132,11 +136,11 @@ function takes(){
  const save=()=>{saved[key]=arr;if(titles[st.key]||st.key==='azotea')store(key,arr)};
  modal('Tomas de '+data.project.title,'<p>Guarda los ajustes del montaje B o de la propuesta C. '+((titles[st.key]||st.key==='azotea')?'Se conservarán en este navegador.':'Disponible hasta cerrar esta pestaña.')+'</p>'+
  '<form class="row" id="takeName"><input id="newName" required maxlength="38" placeholder="Nombre de la toma" value="Toma '+(arr.length+1)+'"><button class="primary">Guardar '+(which==='C'?'C':'B')+'</button></form>'+
- arr.map(({title,s},i)=>'<div class="row takeLine"><button class="outline" data-loadtake="'+i+'">'+icon('disc-3')+esc(title)+' · '+s.duration+' s</button><button class="icon" title="Eliminar toma" data-remtake="'+i+'">'+icon('trash-2')+'</button></div>').join('')+'<button class="plain" id="resetAll">Restaurar proyecto inicial</button>');
+ arr.map(({title,s},i)=>'<div class="row takeLine"><button class="outline" data-loadtake="'+i+'">'+icon('disc-3')+esc(title)+' · '+s.duration+' s</button><button class="icon" title="Eliminar toma" data-remtake="'+i+'">'+icon('trash-2')+'</button></div>').join('')+'<button class="outline" id="saveAsProject">'+icon('save')+'Guardar proyecto .ritmo</button><button class="plain" id="resetAll">Restaurar proyecto inicial</button>');
  $('takeName').onsubmit=e=>{e.preventDefault();if(arr.length>=12){$('newName').setCustomValidity('Hay doce tomas. Elimina una para guardar otra.');$('newName').reportValidity();return}arr.unshift({title:$('newName').value.trim()||'Toma',s:copy(which==='C'?data.C.state:st)});save();takes()};
  all('[data-loadtake]').forEach(b=>b.onclick=()=>edit(copy(arr[+b.dataset.loadtake].s),'Toma recuperada'));
  all('[data-remtake]').forEach(b=>b.onclick=()=>{if(!b.dataset.yes){b.dataset.yes='1';b.textContent='¿Borrar?';b.style.width='auto';return}arr.splice(+b.dataset.remtake,1);save();takes()});
- click('resetAll',reset)
+ click('saveAsProject',ProjectFile.confirmSave);click('resetAll',reset)
 }
 click('saves',takes);
 projects();icons();tick();

@@ -1,0 +1,71 @@
+/* Version 5 · clip tools, project files and export */
+#detail{--ribbon:36px}
+#precision{height:calc(100% - var(--ribbon) + 13px)}
+#nudge,.underWave{position:absolute;height:30px;bottom:8px;display:flex;align-items:center}
+.underWave{gap:7px;z-index:2}
+.underWave button{font-size:.84rem;padding:5px 10px;color:#d9d3ca;gap:7px;border-radius:4px}
+.underWave button:hover,.underWave button.configured{color:var(--blue)}
+.underWave svg{width:17px;height:17px}
+#musicTools{left:var(--pad)}#pictureTools{right:var(--pad)}
+#autoSync{color:var(--blue)}
+#nudge{z-index:2}
+#nudge button{padding-block:3px;min-height:26px}
+#subLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.right #typeBtn span{display:none}
+body[data-mode=seq] #toolbox{display:none}
+body[data-mode=seq] .right{grid-template-columns:1fr}
+#encodingBar{accent-color:var(--blue);max-width:85%;height:8px}
+#cancelMovie{background:#24221e;border:1px solid #fff9}
+#songWindow{width:100%;background:#151312;border-radius:4px;cursor:crosshair}
+#songStart{border:0;padding:0}
+#loopHelp{min-height:2.9em}
+.inlineCheck{display:flex;align-items:center;gap:8px;cursor:pointer}
+.inlineCheck input{width:auto;accent-color:var(--blue)}
+.fileSummary{display:flex;align-items:center;gap:14px;min-width:0;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.fileSummary svg{width:38px;height:38px;color:var(--blue)}
+.fileSummary b,.trackTitle{overflow-wrap:anywhere;white-space:normal}
+.trackCaution{color:#ffb558}
+#library{width:min(360px,94vw);max-height:min(65dvh,610px)}
+#libraryTools{display:flex;gap:8px;margin:0 0 15px}
+#libraryTools button{border:1px solid var(--line);font-size:.85rem;flex:1}
+#libraryTools button:last-child{color:var(--blue)}
+#projects .projectText{min-width:0}
+#projects button img{object-fit:cover;object-position:center 37%}
+#dropTarget{position:fixed;inset:8px;background:#131210e8;z-index:99;pointer-events:none;border:2px dashed var(--blue);display:grid;place-items:center;backdrop-filter:blur(8px)}
+#dropTarget div{text-align:center;font:600 clamp(26px,3vw,48px) Barlow}
+#dropTarget svg{display:block;color:var(--blue);height:52px;width:52px;margin:0 auto 15px}
+#dialog .outline{white-space:normal}
+#dialog .outline svg{flex:none}
+#dialog .fileSummary+button{min-height:45px}
+#toast{z-index:55}
+body[aria-busy] :is(#toolbox,#pictureTools,#musicTools,#precision,#scrub,#compare,#saves,.tabs,.timelineHead,aside){pointer-events:none}
+#monitor:has(#busy:not([hidden])){min-width:0}
+@media(min-width:801px){
+ body:not([data-mode=studio]) .transport{justify-content:space-between}
+ #songBar{max-width:35vw}
+ #songBar .recordInfo{flex-shrink:1}
+ body[data-mode=studio] .transport{gap:10px}
+ body[data-mode=studio] .transport .right{gap:4px}
+}
+@media(max-width:1120px){
+ body[data-mode=studio] .transport{gap:3px}
+ body[data-mode=studio] .transport button{width:29px}
+ body[data-mode=studio] .transport #play{width:36px}
+ body[data-mode=studio] .transport .right{gap:0}
+ body[data-mode=studio] #master{display:none}
+}
+@media(max-width:800px){
+ .underWave{gap:1px}.underWave button{padding:5px}
+ .underWave button span{display:none}
+ .underWave svg{width:19px;height:19px}
+ body[data-mode=keys] #clock span{display:none}
+ body[data-mode=studio] #clock span{display:none}
+ body[data-mode=studio] .right #volume{display:none}
+ body[data-mode=studio] #screen .buttons{gap:0}
+ #nudge button{padding:4px 6px}
+ #library{max-height:70dvh}
+}
+@media(max-width:365px){
+ body[data-mode=keys] #typeBtn{display:none}
+ body[data-mode=studio] .transport .right .icon{width:24px}
+}

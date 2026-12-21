@@ -37,6 +37,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         print(kind,path.stat().st_size,flush=True)
         return path
     p.goto(app,wait_until='domcontentloaded')
+    p.click('[data-choose=current]')
     wait('st.key==="azotea"&&video.readyState>=2&&Math.abs(video.currentTime-6.48)<.1')
     log('Ready')
     assert p.locator('#songBar .recordInfo small').inner_text()=='120 BPM'

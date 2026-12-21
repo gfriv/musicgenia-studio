@@ -10,6 +10,9 @@ Imaginemos que el nombre del producto cae justo donde habría que cortar. La mel
 
 | Área | Qué cambia para quien edita |
 |---|---|
+| Bienvenida | Dos mesas para el mismo proyecto. Ritmo prioriza el vídeo y Onda 98 añade un analizador de espectro estéreo y un contador. |
+| Edición musical | Ajuste global de la música a los cortes, escucha comparada, selección de fragmentos por energía y extensión con fundidos. |
+| Entrega | [Subtítulos](SUBTITULOS.md) manuales, SRT, VTT y transcripción opcional. Exportación MP4 a 25 fps con WebCodecs compatible o grabación en tiempo real. |
 | Secuencia | Revisión de fotogramas contiguos, forma de onda ampliada, desplazamiento musical en pasos de 40 ms y detección de pulsos y cortes. El encuadre social y el rótulo se conservan al exportar. |
 | Teclas | Tres fuentes musicales, prueba a ciegas con sonoridad igualada y cuatro gestos que modifican la pista de música de forma reversible. |
 | Dirección musical | [Dos modelos de lenguaje opcionales](DIRECTORES.md) interpretan órdenes en el navegador. Las reglas locales están disponibles sin descargar pesos. |
@@ -17,7 +20,7 @@ Imaginemos que el nombre del producto cae justo donde habría que cortar. La mel
 | Montaje | La tira de fotogramas, las marcas y el imán ayudan a delimitar una selección desde 0,25 s. Las demos ofrecen cortes de 6, 10, 15 y 30 s. Cada duración conserva la selección, las marcas, los arreglos y los niveles por zonas. Los controles generales se comparten. |
 | Mezcla | **S** aísla una pista y **M** la silencia. Música, voz y efectos admiten ganancias independientes. Hay reducción bajo la voz, calidez, amplitud estéreo, cambios de nivel en la selección y fundidos musicales de hasta 5 s. |
 | Composición | El [motor musical](docs/web/score.js) permite elegir estilo y textura, fijar el tempo entre 60 y 180 BPM, ajustar la energía del 0 al 100 % y variar el *swing* del 0 al 60 %. |
-| Comparación | A mantiene una referencia estable por proyecto y duración. B contiene el montaje. C permite escuchar un cierre alternativo antes de incorporarlo. **Tomas** guarda hasta 12 configuraciones por proyecto. Con material importado se conservan durante la sesión de la pestaña. |
+| Comparación | A mantiene una referencia estable por proyecto y duración. B contiene el montaje. C permite escuchar un cierre alternativo antes de incorporarlo. **Tomas** guarda hasta 12 configuraciones por proyecto. Con material importado, el archivo .ritmo permite reabrir el montaje y sus tomas con los originales completos. |
 
 **Análisis web.** [JEPA en el navegador](JEPA-WEB.md) compara tres bandas sonoras con el vídeo importado. Calcula la continuidad en audio y el ajuste audiovisual en el equipo de quien edita. El modo de solo música permite trabajar sin vídeo. La escucha precalculada queda disponible como ejemplo rápido en los cinco proyectos originales.
 

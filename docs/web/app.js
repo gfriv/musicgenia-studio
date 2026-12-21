@@ -69,7 +69,7 @@ async function edit(next,msg,back=false){
 }
 function undo(){if(history.length)edit(copy(history.at(-1)),'Cambio deshecho','undo')}
 function redo(){if(redoStack.length)edit(copy(redoStack.at(-1)),'Cambio recuperado','redo')}
-function reset(){edit({key:st.key},'Proyecto restaurado')}
+function reset(){edit(Ritmo.initial(st.key),'Proyecto restaurado')}
 function format(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t)%60).padStart(2,'0')+'.'+Math.floor((t-Math.floor(t))*10+1e-6)%10}
 function volume(){
  if(!audio)return;const ref=Math.min(...Object.keys(players).map(k=>data[k].stats.lufs));
@@ -276,15 +276,17 @@ $('prompt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$(
 click('model',()=>modal('Órdenes rápidas','<p>El modo inmediato usa reglas en español. Los modelos opcionales interpretan peticiones de mezcla en este dispositivo. Escribe una orden o combina varias.</p><p>«Haz una versión de 15 segundos y aclara la voz».<br>«Baja 3 dB del segundo 4 al 9».<br>«Haz un final más tenso».<br>«Recompón la selección».</p><p>También puedes escribir «Golpe en 6,5 s», «Adelanta 3 fotogramas» o «Subida aquí».</p>'));
 function modal(title,html){if(busy)return;toggleShelf(false);txt('dialogtitle',title);$('content').innerHTML=html;icons();$('dialog').showModal()}
 function importDialog(){
- modal('Importar material','<form id="upload"><p>Elige archivos o suéltalos en la ventana. Admite piezas de 5 a 60 s. Tus archivos se procesan aquí. Máximo de 150 MB por archivo de audio.</p>'+
+ if(busy)return;pause();
+ modal('Importar material','<button id="resumeFile" class="outline">'+icon('folder-open')+'Abrir proyecto .ritmo</button><form id="upload"><p>Elige archivos o suéltalos en la ventana. Admite piezas de 5 a 60 s. Tus archivos se procesan aquí. Máximo de 150 MB por archivo de audio.</p>'+
  '<label>Vídeo o audio principal<input type="file" name="source" accept="audio/*,video/*"></label>'+
  '<label>Tratamiento del audio principal<select name="mode"><option value="clean">Conservar voz y ambiente</option><option value="music">Analizar como música</option><option value="stems">Ignorar y usar pistas separadas</option></select></label>'+
  '<label>Música para el montaje · opcional<input type="file" name="track" accept="audio/*"></label>'+
- '<details><summary>Comparar más canciones con JEPA</summary><p>Usa canciones de la misma duración que el vídeo. Las pistas cortas se completan con silencio.</p>'+
+ '<details><summary>Comparar más canciones con JEPA</summary><p>Usa canciones de la misma duración que el vídeo. En Secuencia puedes extender una canción corta para evitar silencios.</p>'+
  ['track2','track3'].map((k,i)=>'<label>Alternativa '+(i+1)+'<input type="file" name="'+k+'" accept="audio/*"></label>').join('')+'</details>'+
  '<details><summary>Locución y efectos por separado</summary>'+['voice','fx'].map((k,i)=>'<label>'+['Locución','Efectos'][i]+'<input type="file" name="'+k+'" accept="audio/*"></label>').join('')+'</details>'+
  '<label>Carácter de la composición<select name="style">'+Object.keys(genres).map(k=>'<option value="'+k+'">'+genres[k]+'</option>').join('')+'</select></label>'+
  '<button class="primary">Abrir en el estudio</button></form>');
+ click('resumeFile',ProjectFile.pick);
  const formInputs=$('upload').elements;
  formInputs.source.onchange=()=>{
   const f=formInputs.source.files[0];
@@ -295,7 +297,7 @@ function importDialog(){
  if(form.get('mode')==='music'&&form.get('track')?.size){formInputs.mode.setCustomValidity('Para analizar la música integrada, quita la pista musical externa.');formInputs.mode.reportValidity();formInputs.mode.setCustomValidity('');return}
  if(![...form.values()].some(f=>f.size>0)){e.target.querySelector('input').click();return}
  let p=await job('Importando y analizando el material',()=>post('upload',form));
- if(p){library.unshift(p);projects();await loadProject(p.key);if(st?.key===p.key){Ritmo.mode('seq');if(p.noVoice)note('No se pudo leer el audio principal. Se conservará solo la imagen.')}}
+ if(p){library.unshift(p);projects();await loadProject(p.key);if(st?.key===p.key){Ritmo.mode(p.video?'seq':'keys');if(p.shortMusic)note('Para cubrir el vídeo con la canción, abre Extender.');else if(p.noVoice)note('No se pudo leer el audio principal. Se conservará solo la imagen.')}}
  }
 }
 function engineDialog(){
@@ -305,7 +307,7 @@ function engineDialog(){
  (data.project.track?'<button class="outline" id="useTrack">'+icon('disc')+'Usar música importada</button>':'')+
  '<button class="primary" id="generate">'+icon('sparkles')+'Componer otra pista</button>'+
  '<p>La síntesis musical del navegador usa ritmo, armonía y timbres programados. La toma de ACE-Step se generó previamente en el estudio de escritorio.</p>');
- const change=(e,t,seed=51)=>edit({...st,engine:e,trackKey:'track',seed,energy:65,styleOverride:'',tempo:0,texture:'original',swing:0,edits:[],musicOff:false,solo:''},t);
+ const change=(e,t,seed=51)=>edit({...st,engine:e,trackKey:'track',seed,songStart:0,energy:65,styleOverride:'',tempo:0,texture:'original',swing:0,edits:[],musicOff:false,solo:''},t);
  if($('fast'))click('fast',()=>change('score','Composición restaurada'));
  if($('sample'))click('sample',async()=>{await change('ace','Toma de ACE-Step cargada');seek(0);play()});
  if($('useTrack'))click('useTrack',()=>change('track','Pista importada cargada'));
@@ -313,22 +315,48 @@ function engineDialog(){
 }
 function download(url,name){let link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove()}
 function exportDialog(){
- let p=data.project,m=data[which],n=p.title.replace(/[^A-Za-z0-9À-ÿ_-]/g,'_')+'-'+which+'-'+st.duration+'s';
- modal('Exportar '+({A:'original',B:'montaje',C:'toma JEPA'})[which],'<p>'+esc(p.title)+' · '+st.duration+' s · '+m.stats.lufs+' LUFS · 48 kHz</p>'+
- (p.video?'<button data-file="video" class="primary">'+icon('film')+'Vídeo · MP4 o WebM en tiempo real</button>':'')+
- '<button data-file="audio" class="outline">'+icon('audio-lines')+'Mezcla WAV · 16 bits</button><button data-file="stems" class="outline">'+icon('layers')+'Pistas WAV y datos de montaje · ZIP</button>'+
- (p.key==='azotea'?'<p>Ejemplo de uso creativo · <a href="media/ritmo-credits.md" download>Créditos del vídeo y la música</a>.</p>':'')+
- (p.mode==='demo'?'<p>Maqueta con voz sintética. Conserva los <a href="media/credits.md" download>créditos del material</a>.</p>':'')+
- '<p>Mantén la pestaña visible durante la grabación. La duración del vídeo puede variar unas décimas según el equipo. Para entregas exactas utiliza el estudio de escritorio.</p>');
+ if(!st||busy)return;
+ pause();
+ const p=data.project,m=data[which],n=p.title.replace(/[^A-Za-z0-9À-ÿ_-]/g,'_')+'-'+which+'-'+st.duration+'s';
+ const caption=m.state.caption;
+ const tracksOn=[st.solo?'Escucha individual activada':'',m.stats.lufs<=-75?'La mezcla está en silencio':''].filter(Boolean);
+ const ratio=p.video?$('ratio').textContent:'';
+ const cut=caption?.subtitles?.items?.length||0;
+ modal('Exportar '+({A:'original',B:'montaje',C:'toma JEPA'})[which],'<div class="fileSummary">'+icon(p.video?'clapperboard':'headphones')+
+  '<div><b>'+esc(p.title)+'</b><p>'+[st.duration+' s',ratio,m.stats.lufs+' LUFS','48 kHz',cut?cut+' subtítulos':''].filter(Boolean).join(' · ')+'</p></div></div>'+
+  (tracksOn.length?'<p class="trackCaution">'+tracksOn.join(' · ')+'</p>':'')+
+  (p.video?'<button data-file="video" class="primary">'+icon('film')+'Exportar vídeo</button>':'')+
+  '<button data-file="audio" class="outline">'+icon('audio-lines')+'Mezcla WAV · 16 bits</button><button data-file="stems" class="outline">'+icon('layers')+'Pistas WAV y datos de montaje · ZIP</button>'+
+  '<button id="exportProject" class="outline">'+icon('save')+'Guardar proyecto editable · .ritmo</button>'+
+  (p.key==='azotea'?'<p>Ejemplo de uso creativo · <a href="media/ritmo-credits.md" download>Créditos del vídeo y la música</a>.</p>':'')+
+  (p.mode==='demo'?'<p>Maqueta con voz sintética. Conserva los <a href="media/credits.md" download>créditos del material</a>.</p>':'')+
+  (p.video?'<p>El editor intentará crear un MP4 a 25 fps. Si tu navegador no lo admite, grabará en tiempo real en MP4 o WebM. Mantén la pestaña visible hasta terminar.</p>':''));
+ click('exportProject',ProjectFile.confirmSave);
  all('[data-file]').forEach(b=>b.onclick=async()=>{
-  let kind=b.dataset.file;
+  const kind=b.dataset.file;
   if(kind==='audio'){download(m.url,n+'.wav');$('dialog').close();return}
-  let blob=await job(kind==='video'?'Grabando vídeo · Mantén visible esta pestaña':'Preparando pistas',async()=>{
+  const controller=new AbortController(),cancel=$('cancelMovie'),progress=$('encodingBar');
+  const blob=await job(kind==='video'?'Preparando vídeo':'Preparando pistas',async()=>{
    if(kind==='stems')return StudioWeb.zip(m);
-   let sound=await (await fetch(m.url)).blob();
-   return makeMovie(m.video,p.duration,st.duration,sound,x=>txt('operation','Grabando vídeo · '+Math.round(x*100)+' %'),m.state.caption);
+   try{
+    cancel.hidden=progress.hidden=false;progress.value=0;
+    cancel.onclick=e=>{e.stopPropagation();controller.abort();cancel.disabled=true;txt('operation','Cancelando…')};
+    const sound=await (await fetch(m.url)).blob();
+    const update=(x,mode)=>{
+     if(controller.signal.aborted)return;
+     progress.value=x;
+     txt('operation',(mode==='realtime'?'Grabando en tiempo real':'Creando MP4')+' · '+Math.round(x*100)+' %')
+    };
+    return await makeMovie(m.video,p.duration,st.duration,sound,update,caption,controller.signal);
+   }catch(e){if(!controller.signal.aborted)throw e;note('Exportación cancelada. El montaje sigue abierto.')}
+   finally{cancel.hidden=progress.hidden=true;cancel.disabled=false;cancel.onclick=null}
   });
-  if(blob){let u=URL.createObjectURL(blob);download(u,n+(kind==='stems'?'.zip':blob.type.includes('mp4')?'.mp4':'.webm'));setTimeout(()=>URL.revokeObjectURL(u),60000);note('Exportación lista')}
+  if(blob&&!controller.signal.aborted){
+   const u=URL.createObjectURL(blob);
+   download(u,n+(kind==='stems'?'.zip':blob.type.includes('mp4')?'.mp4':'.webm'));
+   setTimeout(()=>URL.revokeObjectURL(u),60000);
+   note(kind==='stems'?'ZIP preparado':blob.exportMode==='webcodecs'?'MP4 exportado · 25 fps · 48 kHz':'Vídeo exportado en tiempo real. Comprueba el final.')
+  }
  })
 }
 function compareDialog(){
@@ -343,14 +371,14 @@ function compareDialog(){
  })
 }
 function help(){
- modal('Guía rápida','<p><b>Secuencia.</b> Elige el instante en la regla superior de la onda. Arrastra la onda para mover el sonido en pasos de 40 ms o pulsa Al pulso para acercar el golpe más próximo. Aplicar sale del bucle. La línea inferior recorre toda la pieza.</p><p><b>Teclas.</b> Marca un golpe, una subida, una pausa musical o el cierre con las teclas 1 a 4. A, B y C junto a la carátula cambian la canción. Pulsa la T para añadir un título.</p><p><b>Estudio.</b> Aquí A es la referencia, B es el montaje y C la propuesta de JEPA.</p><p><b>1. Escucha.</b> Elige un proyecto o importa material. Pulsa espacio para reproducir. Arrastra el vinilo para buscar un instante o pulsa Vídeo para revisar el montaje. Alterna A y B a igual sonoridad.</p><p><b>2. Dirige.</b> Arrastra sobre las ondas para seleccionar una zona. Pulsa el icono de repetición y prueba «Sube 3 dB del segundo 4 al 9». Recomponer sustituye solo el tramo. Ctrl + Z deshace.</p><p><b>3. Compón.</b> Elige el estilo y la textura. Arrastra los mandos arriba o abajo y pulsa Componer. Guarda tu versión en Tomas.</p><p><b>4. Prueba los modelos.</b> En Vértice puedes elegir una toma ya generada con ACE-Step. JEPA analiza tus archivos con modelos descargados en el navegador. Si solo quieres probar la escucha, elige el análisis precalculado de una demo original de 30 s. La composición en vivo usa síntesis musical.</p><p><b>5. Entrega.</b> Exporta la versión que escuchas. Exporta tus archivos antes de cerrar esta pestaña. Las voces de ejemplo son sintéticas y el predictor es experimental. <a href="media/credits.md" download>Créditos</a>.</p><button class="primary" id="got">Entendido</button>');click('got',()=>$('dialog').close())
+ modal('Guía rápida','<p><b>Diseño.</b> Pulsa el logotipo para cambiar entre Ritmo y Onda 98. Se conservan el montaje y el punto de escucha.</p><p><b>Secuencia.</b> Elige el instante en la regla superior de la onda. Arrastra la onda para mover el sonido en pasos de 40 ms o pulsa Al pulso para acercar el golpe más próximo. Aplicar sale del bucle. Sincronizar busca el ajuste que mejor acerca los golpes a todos los cortes. En Fragmento puedes elegir dónde empieza la canción o extenderla si se queda corta.</p><p><b>Teclas.</b> Marca un golpe, una subida, una pausa musical o el cierre con las teclas 1 a 4. A, B y C junto a la carátula cambian la canción. En Secuencia, usa Formato para el rótulo y el encuadre. En Subtítulos puedes escribir, abrir un SRT o VTT o transcribir la voz.</p><p><b>Estudio.</b> Aquí A es la referencia, B es el montaje y C la propuesta de JEPA.</p><p><b>1. Escucha.</b> Elige un proyecto o importa material. Pulsa espacio para reproducir. Arrastra el vinilo para buscar un instante o pulsa Vídeo para revisar el montaje. Alterna A y B a igual sonoridad.</p><p><b>2. Dirige.</b> Arrastra sobre las ondas para seleccionar una zona. Pulsa el icono de repetición y prueba «Sube 3 dB del segundo 4 al 9». Recomponer sustituye solo el tramo. Ctrl + Z deshace.</p><p><b>3. Compón.</b> Elige el estilo y la textura. Arrastra los mandos arriba o abajo y pulsa Componer. Guarda tu versión en Tomas.</p><p><b>4. Prueba los modelos.</b> En Vértice puedes elegir una toma ya generada con ACE-Step. JEPA analiza tus archivos con modelos descargados en el navegador. Si solo quieres probar la escucha, elige el análisis precalculado de una demo original de 30 s. La composición en vivo usa síntesis musical.</p><p><b>5. Entrega.</b> Exporta la versión que escuchas. Para seguir editando otro día, pulsa Ctrl o Cmd + S y guarda un .ritmo. Incluye los archivos importados completos. Ábrelo con Ctrl o Cmd + O. Las voces de ejemplo son sintéticas y el predictor es experimental. <a href="media/credits.md" download>Créditos</a>.</p><button class="primary" id="got">Entendido</button>');click('got',()=>$('dialog').close())
 }
 click('prev',()=>seek(0));click('play',()=>active?pause():play());click('monitor',()=>active?pause():play());click('loop',()=>{looping=!looping;$('loop').classList.toggle('activeIcon',looping);if(looping)seek(st.start)});
 click('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('monitor').requestFullscreen()}catch{note('Este navegador no permite ampliar el monitor.')}});
 click('volume',()=>{muted=!muted;volume();$('volume').innerHTML=icon(muted?'volume-x':'volume-2');icons()});$('master').oninput=volume;
 for(const k of 'ABC')click('pick'+k,()=>{if(!busy)select(k)});
 click('undo',undo);click('rework',()=>commands(['section'],''));click('resetMix',()=>edit({...st,gain:0,voiceGain:0,fxGain:0,fadeIn:0,fadeOut:0,warmth:50,width:50,lift:0,duck:11,automation:[],solo:'',musicOff:false,voiceOff:false,fxOff:false},'Mezcla restaurada'));click('openEngine',engineDialog);click('import',importDialog);click('export',exportDialog);click('compare',compareDialog);click('help',help);click('close',()=>$('dialog').close());
-document.addEventListener('keydown',e=>{if($('dialog').open||busy||!st||e.target.matches('input,textarea,select'))return;
+document.addEventListener('keydown',e=>{if($('dialog').open||$('intro').open||busy||!st||e.target.matches('input,textarea,select'))return;
  if(e.target.id==='precision'&&e.key.startsWith('Arrow'))return;
- if(e.code==='Space'){e.preventDefault();active?pause():play()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(e.ctrlKey&&e.key==='y'){e.preventDefault();redo()}else if(e.key.toLowerCase()==='m'){e.preventDefault();addMarker()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(now+(e.key==='ArrowRight'?1:-1))}
+ if(e.code==='Space'){e.preventDefault();active?pause():play()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(e.ctrlKey&&e.key==='y'){e.preventDefault();redo()}else if(e.key.toLowerCase()==='m'){e.preventDefault();addMarker()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();pause();seek(now+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?.04:1))}
 });

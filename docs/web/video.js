@@ -1,10 +1,10 @@
-// Exporta en tiempo real. El vídeo de entrada aporta solo imagen.
-// Conserva las URL blob de quien llama y comunica progreso entre 0 y 1.
-window.makeMovie = async function(videoURL, originalDuration, targetDuration, wavBlob, onProgress, caption) {
+// El vídeo de entrada aporta solo imagen. Las URL blob pertenecen al llamante.
+// onProgress(fracción, modo). El Blob devuelto también lleva exportMode.
+window.makeMovie = async function(videoURL, originalDuration, targetDuration, wavBlob, onProgress, caption, signal) {
   'use strict';
   const Audio = window.AudioContext || window.webkitAudioContext;
   const duration = Number(targetDuration);
-  if (!Audio || !window.MediaRecorder || !window.MediaStream)
+  if (!Audio)
     throw new Error('Para exportar vídeo utiliza una versión reciente de Chrome o Edge.');
   if (!Number.isFinite(duration) || duration <= 0)
     throw new Error('La duración de salida debe ser positiva.');
@@ -17,24 +17,35 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
 
   const videos = [], tracks = [], parts = [];
   const canvas = document.createElement('canvas');
-  if (!canvas.captureStream) throw new Error('Este navegador no permite grabar la imagen.');
   const ctx = canvas.getContext('2d', {alpha:false});
   if (!ctx) throw new Error('No se pudo preparar el lienzo de vídeo.');
-  const progress = p => { if (typeof onProgress === 'function') onProgress(p); };
+  let mode = window.VideoEncoder && window.AudioEncoder && window.AudioDecoder &&
+    window.VideoFrame && window.AudioData ? 'webcodecs' : 'realtime';
+  const progress = p => { if (typeof onProgress === 'function') onProgress(p,mode); };
+  const cancelled = () => new DOMException('Exportación cancelada.','AbortError');
+  const check = () => { if (signal?.aborted) throw cancelled(); };
+  const finish = blob => { check(); blob.exportMode=mode; progress(1); return blob; };
   const closed = new AbortController();
+  const abort = () => closed.abort();
+  signal?.addEventListener('abort',abort,{once:true});
   let audio, sound, output, recorder, tick, watchdog, finalizeTimer;
 
-  function bounded(promise, seconds, message) {
-    let timer;
+  function bounded(promise, seconds=25, message='El codificador no responde.') {
+    let timer, cancel;
     const limit = new Promise((_, reject) => {
+      cancel = () => reject(cancelled());
+      if (signal?.aborted) return cancel();
+      signal?.addEventListener('abort',cancel,{once:true});
       timer = setTimeout(() => reject(new Error(message)), seconds * 1000);
     });
-    return Promise.race([promise,limit]).finally(() => clearTimeout(timer));
+    return Promise.race([promise,limit]).finally(() => {
+      clearTimeout(timer); signal?.removeEventListener('abort',cancel);
+    });
   }
   function frameReady(video, start, message) {
     return new Promise((resolve,reject) => {
       const events = ['loadeddata','seeked','canplay','error'];
-      const cancel = () => done(new Error('Se interrumpió la carga del vídeo.'));
+      const cancel = () => done(cancelled());
       const timer = setTimeout(() => done(new Error(message)), 18000);
       function done(error) {
         clearTimeout(timer);
@@ -48,6 +59,7 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
       }
       closed.signal.addEventListener('abort',cancel);
       for (const name of events) video.addEventListener(name,check);
+      if (closed.signal.aborted) return cancel();
       try { start(); check(); } catch (error) { done(error); }
     });
   }
@@ -80,14 +92,15 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
     throw new Error('El navegador no pudo iniciar un grabador MP4 ni WebM con audio.');
   }
   try {
+    check();
     progress(0);
     // Se reanuda dentro del gesto del usuario, antes de esperar a la red local.
     // La única conexión de audio va a la grabación. No se usa el altavoz.
     audio = new Audio({sampleRate:48000});
-    const resume = bounded(audio.resume(), 6, 'Pulsa Exportar de nuevo con la pestaña activa para habilitar el audio.');
+    const resume = audio.resume().catch(()=>{});
     const decoded = bounded(wavBlob.arrayBuffer().then(b => audio.decodeAudioData(b)),
       24, 'La mezcla de sonido tardó demasiado en abrirse.');
-    const [main, buffer] = await Promise.all([loadVideo(), decoded, resume]);
+    const [main, buffer] = await Promise.all([loadVideo(), decoded]);
     if (!buffer.length) throw new Error('La mezcla de sonido está vacía.');
     const original = Number(originalDuration);
     const available = Number.isFinite(main.duration) && main.duration > 0 ? main.duration : Infinity;
@@ -95,27 +108,59 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
     if (!Number.isFinite(length)) throw new Error('Se desconoce la duración del vídeo original.');
     const cut = duration*.52;
     const skip = Math.max(0,length-duration);
-    let ending;
-    if (skip > 0) {
-      // Precargar el plano de salida evita una búsqueda durante la grabación.
-      ending = await loadVideo();
-      await frameReady(ending, () => { ending.currentTime = cut+skip; },
-        'El vídeo no permite preparar el salto al tramo final.');
-    }
     const crop=typeof Ritmo!=='undefined'?Ritmo.windowRect(main,caption):{x:0,y:0,w:main.videoWidth,h:main.videoHeight};
     const scale = Math.min(1,1920/Math.max(crop.w,crop.h),1080/Math.min(crop.w,crop.h));
     canvas.width = Math.max(2,Math.floor(crop.w*scale/2)*2);
     canvas.height = Math.max(2,Math.floor(crop.h*scale/2)*2);
     const title = document.createElement('canvas');
+    if (document.fonts) {
+      await bounded(Promise.all([document.fonts.load('800 32px Barlow'),
+        document.fonts.load('italic 590 32px Display'),document.fonts.ready]));
+    }
     if(caption?.enabled) {
       title.width=canvas.width;title.height=canvas.height;
       Ritmo.typeArt(title,caption);
     }
-    const draw = video => {
+    const draw = (video,t) => {
       ctx.drawImage(video,crop.x,crop.y,crop.w,crop.h,0,0,canvas.width,canvas.height);
       if(caption?.enabled)ctx.drawImage(title,0,0);
+      ctx.save();
+      try { window.Subtitles?.draw(ctx,caption,t); } finally { ctx.restore(); }
     };
-    draw(main);
+    if (mode==='webcodecs') {
+      try {
+        const {preciseMovie}=await bounded(import('./mp4.js'));
+        const drawAt=async t=>{
+          check();
+          // La muestra cae justo dentro del fotograma, incluso en los cortes.
+          const target=Math.min(Math.max(0,length-.0005),t+(t>=cut?skip:0)+.0001);
+          if (Math.abs(main.currentTime-target)>.0002) {
+            await frameReady(main,()=>{ main.currentTime=target; },'No se pudo leer un fotograma.');
+          }
+          check();
+          draw(main,t);
+        };
+        const blob=await preciseMovie({canvas,buffer,seconds:duration,drawAt,check,wait:bounded,progress});
+        return finish(blob);
+      } catch (err) {
+        check();
+        console.warn('Se usará la grabación en tiempo real.',err.message);
+        mode='realtime';
+        progress(0);
+        await frameReady(main,()=>{main.currentTime=0;},'No se pudo reiniciar el vídeo.');
+      }
+    }
+    if (!window.MediaRecorder || !window.MediaStream || !canvas.captureStream)
+      throw new Error('Este navegador no permite grabar la imagen y el sonido.');
+    await bounded(resume,6,'Pulsa Exportar de nuevo con la pestaña activa para habilitar el audio.');
+    let ending;
+    if (skip > 0) {
+      ending = await loadVideo();
+      await frameReady(ending, () => { ending.currentTime = cut+skip; },
+        'El vídeo no permite preparar el salto al tramo final.');
+    }
+    check();
+    draw(main,0);
     output = audio.createMediaStreamDestination();
     sound = audio.createBufferSource();
     sound.buffer = buffer;
@@ -131,6 +176,7 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
       let active = main, finished = false, previous = -1, lastDraw = -1;
       const start = audio.currentTime;
       const fail = message => reject(new Error(message));
+      closed.signal.addEventListener('abort',()=>reject(cancelled()),{once:true});
       recorder.ondataavailable = ev => { if (ev.data && ev.data.size) parts.push(ev.data); };
       recorder.onerror = () => fail('El codificador de vídeo se ha detenido. Prueba con un vídeo de menor resolución.');
       recorder.onstop = () => {
@@ -142,6 +188,7 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
       sound.start(start,0,Math.min(buffer.duration,duration));
       function paint() {
         try {
+          check();
           const t = audio.currentTime-start;
           if (t >= duration) {
             finished = true;
@@ -167,7 +214,7 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
               active.playbackRate=Math.max(.94,Math.min(1.06,1+drift*.45));
             else if (active.playbackRate!==1) active.playbackRate=1;
             if (!active.seeking) {
-              draw(active);
+              draw(active,t);
               lastDraw=t;
             }
           } else if (lastDraw>=0 && t-lastDraw>1.5) {
@@ -181,10 +228,10 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
     });
     const type = (recorder.mimeType || parts[0].type).split(';')[0];
     const result = new Blob(parts,{type});
-    progress(1);
-    return result;
+    return finish(result);
   } finally {
     clearTimeout(tick); clearTimeout(watchdog); clearTimeout(finalizeTimer);
+    signal?.removeEventListener('abort',abort);
     closed.abort();
     if (recorder) {
       recorder.ondataavailable=recorder.onerror=recorder.onstop=null;
