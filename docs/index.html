@@ -21,8 +21,10 @@
 <script defer src="web/looks.js?v=7.0"></script>
 <script defer src="web/clip-art.js?v=7.0"></script>
 <script defer src="web/sequence.js?v=7.0"></script>
-<script defer src="web/clips.js?v=7.0"></script>
-<script defer src="web/ritmo.js?v=7.0"></script></head>
+<script defer src="web/clips.js?v=8.0"></script>
+<link rel="stylesheet" href="web/about.css?v=8.0">
+<script defer src="web/about.js?v=8.0"></script>
+<script defer src="web/ritmo.js?v=8.0"></script></head>
 <body data-mode="seq">
 <header>
  <button id="designs" class="brand" title="Cambiar diseño o ver la bienvenida" aria-label="Cambiar diseño"><img alt="" src="web/mark.svg"><span>MusicGenia</span><i data-lucide="palette"></i></button>
@@ -37,6 +39,7 @@
  <button data-mode="studio" aria-pressed="false"><i data-lucide="sliders-vertical"></i>Estudio</button>
  <button id="openClips" title="Diseñar un clip para redes"><i data-lucide="clapperboard"></i>Clips</button>
  <button id="toAI" title="Analizar música e imagen"><i data-lucide="scan-line"></i>JEPA</button>
+ <button id="aboutBtn" aria-haspopup="dialog" aria-controls="about" aria-expanded="false"><i data-lucide="circle-help"></i>¿Qué es esto?</button>
  </div><span class="space"></span>
  <div class="cluster"><button id="undo" class="icon" title="Deshacer · Ctrl Z" disabled><i data-lucide="undo-2"></i></button><button id="redo" class="icon" title="Rehacer · Ctrl Y" disabled><i data-lucide="redo-2"></i></button></div>
  <button id="saves" title="Guardar y recuperar tomas"><i data-lucide="bookmark"></i><span>Tomas</span></button>
@@ -151,6 +154,7 @@
  <div class="clipTop">
   <button id="leaveClips" aria-label="Volver a la mesa" title="Volver a la mesa"><i data-lucide="arrow-left"></i></button>
   <h1 id="clipHeading">Clips</h1>
+  <button id="clipAbout" title="¿Qué es esto?" aria-label="¿Qué es esto?" aria-haspopup="dialog" aria-controls="about" aria-expanded="false"><i data-lucide="circle-help"></i><span>¿Qué es esto?</span></button>
   <span id="clipProject"></span>
   <div class="clipActions">
    <button id="coverPNG" title="Guardar este fotograma como PNG" aria-label="Guardar portada PNG"><i data-lucide="image-down"></i><span>Portada PNG</span></button>
@@ -258,7 +262,7 @@
  <div id="clipJob" hidden><div><h2 id="clipMessage">Creando vídeo</h2><progress id="clipProgress" max="1" value="0"></progress><p>Mantén esta pestaña abierta.</p><button id="abortClip">Cancelar</button></div></div>
 </dialog>
 <div id="toast" role="status" hidden></div><dialog id="intro" aria-labelledby="welcomeTitle" aria-describedby="welcomeText">
- <div class="helloLogo"><img src="web/mark.svg" alt="">MusicGenia <button id="welcomeClose" title="Continuar con el diseño actual" aria-label="Cerrar"><i data-lucide="x"></i></button></div>
+ <div class="helloLogo"><img src="web/mark.svg" alt="">MusicGenia <button id="introAbout" aria-haspopup="dialog" aria-controls="about" aria-expanded="false">¿Qué es esto?</button><button id="welcomeClose" title="Continuar con el diseño actual" aria-label="Cerrar"><i data-lucide="x"></i></button></div>
  <h1 id="welcomeTitle">Elige tu mesa de edición</h1>
  <p id="welcomeText" class="helloCopy">Prueba el ejemplo o abre tus archivos. En Clips, elige Montaje para combinar escenas al ritmo de la música. También puedes crear un vídeo con una canción sin imágenes.</p>
  <div id="skinCards">
@@ -274,4 +278,56 @@
   </button>
  </div>
  <div class="helloBottom"><label><input id="skipIntro" type="checkbox">No mostrar al iniciar</label><span><i data-lucide="palette"></i>Cambia de diseño desde el logo.</span></div>
-</dialog><div id="dropTarget" hidden><div><i data-lucide="folder-input"></i>Suelta tu vídeo, música o proyecto .ritmo</div></div></body></html>
+</dialog><dialog id="about" aria-labelledby="aboutTitle" aria-describedby="aboutIntro">
+ <div class="aboutTop">
+  <div class="aboutMark"><img src="web/mark.svg" alt="">MusicGenia <span>Studio</span></div>
+  <button id="closeAbout" autofocus aria-label="Cerrar explicación" title="Cerrar · Esc"><i data-lucide="x"></i></button>
+ </div>
+ <div class="aboutBody">
+  <div class="aboutLead">
+   <h1 id="aboutTitle">¿Qué es MusicGenia?</h1>
+   <p id="aboutIntro">Un estudio de música y vídeo que funciona en tu navegador. Puedes crear un videoclip a partir de una canción o sincronizar la música con un vídeo que ya tengas.</p>
+  </div>
+  <div class="aboutDemo">
+   <div id="demoSources" role="group" aria-label="Ejemplo de seis segundos">
+    <button data-example="sonido" aria-pressed="true"><i data-lucide="music-2"></i>Desde un MP3</button>
+    <button data-example="montaje" aria-pressed="false"><i data-lucide="film"></i>Con vídeo</button>
+   </div>
+   <div class="demoScreen">
+    <video id="aboutMovie" playsinline controls preload="none" aria-describedby="demoCaption"></video>
+    <span id="demoError" role="status" hidden>Este ejemplo no se ha podido cargar. Prueba el otro vídeo.</span>
+   </div>
+   <p id="demoCaption" aria-live="polite"></p>
+  </div>
+  <div class="aboutSteps">
+   <details name="helpSection" open>
+    <summary><i data-lucide="clapperboard"></i>¿Cómo hago mi primer clip?</summary>
+    <p>En <b>Clips</b>, elige un fragmento de la canción y pulsa <b>Montaje</b>. Dale al play y toca una escena para cambiar la imagen, el color o el texto. Puedes practicar con la canción de ejemplo o importar la tuya.</p>
+   </details>
+   <details name="helpSection">
+    <summary><i data-lucide="sliders-horizontal"></i>¿Para qué sirve cada vista?</summary>
+    <p><b>Secuencia</b> permite arrastrar la música hasta que un golpe coincida con un cambio de plano. En <b>Teclas</b> puedes marcar golpes, subidas, pausas y cierres. En <b>Estudio</b> ajustas la mezcla de voz, música y efectos.</p>
+    <p><b>Ritmo</b> y <b>Onda 98</b> son dos diseños del mismo editor. Pulsa el logotipo para cambiar de uno a otro.</p>
+   </details>
+   <details name="helpSection">
+    <summary><i data-lucide="scan-line"></i>¿Qué hace la IA?</summary>
+    <p><b>JEPA</b> compara cómo encajan distintas músicas con un fragmento de vídeo. Puedes escuchar las alternativas y decidir cuál usar. Su puntuación es experimental.</p>
+    <p>El montaje automático analiza el ritmo y los cambios de plano. Funciona sin descargar modelos. JEPA y la transcripción de voz son opcionales y requieren una descarga inicial.</p>
+   </details>
+   <details name="helpSection">
+    <summary><i data-lucide="save"></i>¿Cómo guardo o comparto mi trabajo?</summary>
+    <p>En <b>Clips</b>, descarga el vídeo o elige <b>Paquete</b> para obtener varias proporciones y sus portadas. Para retomar la edición, abre el menú del proyecto y pulsa <b>Guardar</b> antes de cerrar la pestaña.</p>
+    <p>El archivo <b>.ritmo</b> incluye los originales importados, incluso los recortes y las pistas silenciadas. Para enseñar solo el resultado, comparte el vídeo exportado.</p>
+   </details>
+  </div>
+  <div class="aboutBottom">
+   <div class="aboutActions">
+    <button id="aboutClips"><i data-lucide="clapperboard"></i><span>Abrir Clips</span></button>
+    <button id="aboutImport"><i data-lucide="folder-plus"></i>Importar archivos</button>
+    <button id="aboutGuide">Guía rápida</button>
+   </div>
+   <p><i data-lucide="laptop"></i>Tus archivos se procesan en este dispositivo.</p>
+  </div>
+ </div>
+</dialog>
+<div id="dropTarget" hidden><div><i data-lucide="folder-input"></i>Suelta tu vídeo, música o proyecto .ritmo</div></div></body></html>

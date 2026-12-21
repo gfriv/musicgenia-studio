@@ -811,5 +811,5 @@ window.Clips=(()=>{
  $('abortClip').onclick=()=>controller?.abort();
  $('leaveClips').onclick=close;
  $('openClips').onclick=open;
- return {open,sanitize}
+ return {open,sanitize,pause:stop}
 })();

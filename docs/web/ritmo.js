@@ -654,8 +654,9 @@ const Ritmo=(()=>{
  return {finishReview:()=>toggleReview(false),start,mode,initial,clock,refresh,opened,propose,cues,review,order,label:cuesLabel,typeArt,windowRect}
 })();
 Ritmo.start().then(()=>{
+ window.MGAbout.start();
  if(!['#clips','#montaje'].includes(location.hash)||!st)return;
- const open=()=>window.Clips.open();
+ const open=()=>{if($('intro').returnValue!=='about-action')window.Clips.open()};
  if($('intro').open)$('intro').addEventListener('close',open,{once:true});
  else open()
 });

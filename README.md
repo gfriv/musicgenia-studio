@@ -4,6 +4,8 @@
 
 **Monta un vídeo al ritmo de la música.** La demo se abre en un plano de **Azotea Club**, una pieza vertical de 16 segundos con tres bandas sonoras originales. Usa Edge o Chrome reciente. Solo necesitas el navegador. Los archivos que importas se procesan en tu equipo.
 
+[**¿Qué es esto?**](https://gfriv.github.io/musicgenia-studio/#que-es) abre la explicación interactiva con dos ejemplos de seis segundos, uno a partir de un MP3 y otro con vídeo. Puedes consultarla desde la bienvenida, las dos mesas de edición y el botón de ayuda de Clips.
+
 Al entrar, elige **Ritmo** para dar más espacio al vídeo o **Onda 98** para editar con el contador, el espectro y la estética de un reproductor de los noventa. Pulsa el logotipo de MusicGenia para cambiar de diseño sin perder la posición ni el trabajo. Si marcas **No mostrar al iniciar**, se abrirá directamente la última mesa elegida en ese navegador.
 
 | Ritmo | Onda 98 |
