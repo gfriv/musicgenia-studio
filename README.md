@@ -2,6 +2,15 @@
 
 [**Abrir la demo web**](https://gfriv.github.io/musicgenia-studio/) · [Vídeo de 10 s con sonido](https://gfriv.github.io/musicgenia-studio/demo.mp4) · [Asistentes locales](DIRECTORES.md) · [JEPA en la web](JEPA-WEB.md) · [Plan de mejora](PLAN.md) · [Estudio de escritorio](desktop/README.md) · [Laboratorio JEPA](desktop/lab/JEPA.md) · [Créditos](docs/media/credits.md)
 
+[**Grabar desde el móvil**](https://gfriv.github.io/musicgenia-studio/mobile.html) · [Código QR](docs/web/phone.svg) · [Estudio completo](https://gfriv.github.io/musicgenia-studio/?estudio=1)
+
+Desde un teléfono, la página principal abre la versión ligera. Pulsa **Grabar vídeo** o **Elegir de la galería**. La cámara depende del selector nativo. Si el navegador integrado en una red social da problemas, abre el enlace en Safari o Chrome. **Probar con este vídeo** usa la demo Azotea Club.
+
+- Se montan hasta 15 segundos. Cambia la música y el tratamiento visual con **Brava**, **Ultramar** o **Luz baja**. Usa **Antes** para comparar con la toma original.
+- En **Ajustar** puedes cambiar el fragmento, título, formato y encuadre. La mezcla de cámara requiere audio decodificable y un original de hasta 32 MiB y 90 segundos. Cuando no está disponible se usa solo la música.
+- **Crear vídeo** exporta en el dispositivo. Mantén la pestaña visible. Se intenta MP4 y después WebM según el navegador, a 540 × 960 o 540 × 540 con opción de reintento a menor resolución. Comprueba el resultado y pulsa **Compartir** si aparece o **Descargar** antes de salir. No se sube el archivo a un servidor.
+- La vista móvil no carga JEPA ni la biblioteca inicial del estudio. Los enlaces a vistas concretas y el parámetro `?estudio=1` abren el editor completo.
+
 **Monta un vídeo al ritmo de la música.** La demo se abre en un plano de **Azotea Club**, una pieza vertical de 16 segundos con tres bandas sonoras originales. Usa Edge o Chrome reciente. Solo necesitas el navegador. Los archivos que importas se procesan en tu equipo.
 
 [**¿Qué es esto?**](https://gfriv.github.io/musicgenia-studio/#que-es) abre la explicación interactiva con dos ejemplos de seis segundos, uno a partir de un MP3 y otro con vídeo. Puedes consultarla desde la bienvenida, las dos mesas de edición y el botón de ayuda de Clips.

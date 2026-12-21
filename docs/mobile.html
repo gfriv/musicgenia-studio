@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111110">
+<title>MusicGenia · Vídeo rápido</title>
+<link rel="icon" href="web/mark.svg">
+<link rel="stylesheet" href="web/mobile.css?v=9.0">
+<script defer src="web/mobile-art.js?v=9.0"></script>
+<script defer src="web/mobile-sound.js?v=9.0"></script>
+<script defer src="web/video.js?v=9.0"></script>
+<script defer src="web/mobile.js?v=9.0"></script>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4Z"/></symbol>
+ <symbol id="album" viewBox="0 0 24 24"><rect x="6" y="3" width="16" height="15" rx="3"/><path d="m6 15 5-5 3 3 2-2 6 6M2 7v11q0 4 4 4h12"/><circle cx="16" cy="7" r="1"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="before" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 2v20M3 16l5-6 4 4"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+ <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+ <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+ <symbol id="send" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M7 11H4v10h16V11h-3"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+</svg>
+<main id="app">
+ <section id="home" class="view">
+  <header><span class="brand"><img src="web/mark.svg" alt="">MusicGenia</span>
+   <button class="glass" id="help">¿Qué es esto?</button></header>
+  <div class="pitch">
+   <button id="sample" class="glass"><svg><use href="#play"/></svg>Probar con este vídeo</button>
+   <h1>Tu vídeo.<br><em>A tu ritmo.</em></h1>
+   <p>Graba y crea un clip de hasta 15 segundos con música y cortes al compás.</p>
+   <button class="primary" id="record"><svg><use href="#camera"/></svg>Grabar vídeo</button>
+   <button class="second" id="gallery"><svg><use href="#album"/></svg>Elegir de la galería</button>
+   <small><svg><use href="#lock"/></svg>El vídeo se queda en tu dispositivo.</small>
+   <a class="studio" href="./?estudio=1">Abrir el estudio completo <svg><use href="#next"/></svg></a>
+  </div>
+ </section>
+ <input id="cameraInput" type="file" accept="video/*" capture="environment" hidden>
+ <input id="galleryInput" type="file" accept="video/*,.mov,.mp4,.webm,.m4v" hidden>
+ <section class="view" id="editor" hidden aria-label="Edición rápida">
+  <header>
+   <button class="round" id="back" aria-label="Salir del montaje"><svg><use href="#x"/></svg></button>
+   <span class="brand"><img src="web/mark.svg" alt="">MusicGenia</span>
+   <button id="compare" aria-pressed="false"><svg><use href="#before"/></svg><span>Antes</span></button>
+  </header>
+  <div id="monitor">
+   <button id="stage" aria-label="Reproducir montaje">
+    <canvas id="picture" width="360" height="640"></canvas>
+    <span id="playCue"><svg><use href="#play"/></svg></span>
+    <span id="original" hidden>Sin efectos</span>
+   </button>
+  </div>
+  <div class="desk">
+   <div id="transport">
+    <button id="listen" aria-label="Reproducir"><svg><use id="transportIcon" href="#play"/></svg></button>
+    <div id="track"><canvas id="wave" width="580" height="64"></canvas><input id="seek" aria-label="Posición en el montaje" type="range" min="0" max="1" value="0" step=".01"></div>
+    <output id="clock" for="seek"></output>
+   </div>
+   <div class="rack" role="group" aria-label="Música y estilo">
+    <button data-style="brava" aria-pressed="true"><i></i><b>Brava</b><small>Energía</small></button>
+    <button data-style="ultramar" aria-pressed="false"><i></i><b>Ultramar</b><small>Viaje</small></button>
+    <button data-style="luz-baja" aria-pressed="false"><i></i><b>Luz baja</b><small>Cine</small></button>
+   </div>
+   <div class="actions">
+    <button id="adjust" class="second"><svg><use href="#tune"/></svg>Ajustar</button>
+    <button id="render" class="primary">Crear vídeo <svg><use href="#next"/></svg></button>
+   </div>
+  </div>
+ </section>
+ <section class="view" id="done" hidden>
+  <header><span class="brand"><img src="web/mark.svg" alt="">MusicGenia</span><button id="edit" class="second">Volver a editar</button></header>
+  <h2>Tu clip está listo</h2>
+  <div class="playback"><video id="out" controls playsinline preload="auto"></video></div>
+  <p id="fileInfo"></p>
+  <div class="actions"><a id="download" class="primary" download><svg><use href="#save"/></svg>Descargar</a>
+   <button id="share" class="primary" hidden><svg><use href="#send"/></svg>Compartir</button></div>
+  <p id="saveTip"></p>
+  <button id="again" class="plain">Crear otro clip</button>
+ </section>
+ <video id="srcVideo" playsinline muted preload="auto" disablepictureinpicture aria-hidden="true"></video>
+</main>
+<dialog id="tips" aria-labelledby="tipsTitle">
+ <header><h2 id="tipsTitle">De la cámara al clip</h2><button class="round" data-close aria-label="Cerrar"><svg><use href="#x"/></svg></button></header>
+ <p><b>1. Graba o elige un vídeo.</b> Prueba con una toma vertical de 6 a 15 segundos. Si la cámara no se abre, graba con tu móvil y elige el vídeo de la galería.</p>
+ <p><b>2. Escucha tres versiones.</b> Cada canción cambia el montaje. En Ajustar puedes elegir el fragmento, añadir texto y mezclar el sonido de la cámara si está disponible.</p>
+ <p><b>3. Crea el vídeo.</b> Mantén esta página abierta y la pantalla encendida. Podrás descargarlo o compartirlo si tu navegador lo admite.</p>
+ <p class="note">La edición se hace en este dispositivo. Guarda el resultado antes de salir. Si has abierto el enlace en una red social y algo falla, prueba en Safari o Chrome.</p>
+ <button class="primary" data-close>Entendido</button>
+ <a class="studio" href="./?estudio=1#que-es">Conocer el estudio completo <svg><use href="#next"/></svg></a>
+</dialog>
+<dialog id="settings" aria-labelledby="setTitle">
+ <header><h2 id="setTitle">Ajustar el clip</h2><button class="round" data-close aria-label="Cancelar"><svg><use href="#x"/></svg></button></header>
+ <label for="titleText">Título opcional</label>
+ <input id="titleText" maxlength="40" type="text" placeholder="Escribe una frase corta" autocomplete="off" enterkeyhint="done">
+ <div class="options"><label for="format">Formato</label>
+ <select id="format"><option value="vertical">Vertical · 9:16</option><option value="square">Cuadrado · 1:1</option></select></div>
+ <div class="fine"><canvas id="still" width="144" height="256"></canvas>
+ <div class="sliders">
+  <label for="length">Duración <output id="seconds"></output></label>
+  <input id="length" type="range" step=".1" min="1" max="15">
+  <label for="offset">Inicio <output id="at"></output></label>
+  <input id="offset" type="range" step=".05" min="0" max="0">
+  <label for="focus">Encuadre <output id="position"></output></label>
+  <input id="focus" type="range" min="0" max="1" step=".01">
+ </div></div>
+ <label for="level">Sonido de cámara <output id="audioValue"></output></label>
+ <input id="level" type="range" min="0" max="1" step=".05">
+ <small id="audioTip"></small>
+ <button id="apply" class="primary">Aplicar y escuchar</button>
+</dialog>
+<dialog id="progress" aria-labelledby="doing">
+ <h2 id="doing"></h2>
+ <progress id="bar" max="1"></progress><p id="step" role="status"></p>
+ <button id="cancel" class="second">Cancelar</button>
+</dialog>
+<dialog id="warning" aria-labelledby="warningTitle">
+ <h2 id="warningTitle"></h2><p id="message"></p>
+ <button id="proceed" class="primary"></button>
+ <button id="dismiss" class="second" data-close>Volver</button>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

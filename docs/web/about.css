@@ -118,3 +118,13 @@ body[data-skin=retro] #about button{border-radius:3px}
  #about .aboutActions button{flex:1 1 auto}
  #about .aboutBottom p{margin-top:7px}
 }
+
+#intro .phoneLink,#about .phoneLink{padding:7px 0;font:650 14px/1.2 DM,sans-serif;gap:7px;color:var(--blue)}
+#about .phoneLink{color:var(--ac);margin-top:5px}
+#phoneInfo{width:min(420px,95vw);max-height:92dvh;background:#21201d;color:#fffaf0;border:1px solid #ffffff3d;text-align:center;padding:30px 24px;border-radius:14px;overflow:auto}
+#phoneInfo::backdrop{background:#090806bc;backdrop-filter:blur(8px)}
+#phoneInfo form{position:absolute;top:10px;right:10px}
+#phoneInfo h2{font:600 clamp(28px,6vw,36px)/1.1 Barlow,sans-serif;letter-spacing:-.02em;margin:10px auto}
+#phoneInfo p{font:500 15px/1.45 DM,sans-serif;color:#d9d4c9;margin:14px auto}
+#phoneInfo img{width:min(246px,100%);height:auto;border-radius:12px}
+#phoneInfo a{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#f8ff21;border-radius:9px;color:#151413;padding:13px;font:700 15px/1.2 DM,sans-serif;text-decoration:none}

@@ -1,12 +1,22 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+ // Deja los enlaces a vistas concretas en el estudio. Un ratón y una ventana estrecha no bastan.
+ (()=>{
+  const params=new URLSearchParams(location.search);
+  const mobile=navigator.userAgentData?.mobile||/iPhone|iPod|Android.+Mobile|Windows Phone/i.test(navigator.userAgent);
+  const smallTouch=navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches&&
+   Math.min(screen.width,screen.height)<=600;
+  if((mobile||smallTouch)&&!location.hash&&!params.has('estudio'))location.replace('mobile.html');
+ })()
+</script>
 <title>MusicGenia · Ritmo</title><meta name="theme-color" content="#151312">
 <link rel="icon" href="web/mark.svg"><link rel="stylesheet" href="web/style.css?v=7.0">
 <link rel="stylesheet" href="web/ritmo.css?v=7.0">
 <link rel="stylesheet" href="web/edition.css?v=7.0">
 <link rel="stylesheet" href="web/autosync.css?v=7.0">
 <link rel="stylesheet" href="web/subtitles.css?v=7.0">
-<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=7.0"></script><script defer src="web/browser.js?v=7.0"></script><script defer src="web/video.js?v=7.0"></script><script defer src="web/fflate.js"></script><script defer src="web/jepa-ui.js?v=7.0"></script><script defer src="web/app.js?v=7.0"></script><script defer src="web/console.js?v=7.0"></script><script defer src="web/directors.js?v=7.0"></script><script defer src="web/project-file.js?v=7.0"></script>
+<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=7.0"></script><script defer src="web/browser.js?v=7.0"></script><script defer src="web/video.js?v=9.0"></script><script defer src="web/fflate.js"></script><script defer src="web/jepa-ui.js?v=7.0"></script><script defer src="web/app.js?v=7.0"></script><script defer src="web/console.js?v=7.0"></script><script defer src="web/directors.js?v=7.0"></script><script defer src="web/project-file.js?v=7.0"></script>
 <script defer src="web/autosync.js?v=7.0"></script>
 <script defer src="web/subtitles.js?v=7.0"></script>
 <link rel="stylesheet" href="web/onda.css?v=7.0">
@@ -22,8 +32,8 @@
 <script defer src="web/clip-art.js?v=7.0"></script>
 <script defer src="web/sequence.js?v=7.0"></script>
 <script defer src="web/clips.js?v=8.0"></script>
-<link rel="stylesheet" href="web/about.css?v=8.0">
-<script defer src="web/about.js?v=8.0"></script>
+<link rel="stylesheet" href="web/about.css?v=9.0">
+<script defer src="web/about.js?v=9.0"></script>
 <script defer src="web/ritmo.js?v=8.0"></script></head>
 <body data-mode="seq">
 <header>
@@ -277,7 +287,7 @@
    <small>Botones metálicos y espectro en vivo.</small>
   </button>
  </div>
- <div class="helloBottom"><label><input id="skipIntro" type="checkbox">No mostrar al iniciar</label><span><i data-lucide="palette"></i>Cambia de diseño desde el logo.</span></div>
+ <div class="helloBottom"><label><input id="skipIntro" type="checkbox">No mostrar al iniciar</label><button type="button" class="phoneLink" aria-haspopup="dialog"><i data-lucide="smartphone"></i>Probar en el móvil</button></div>
 </dialog><dialog id="about" aria-labelledby="aboutTitle" aria-describedby="aboutIntro">
  <div class="aboutTop">
   <div class="aboutMark"><img src="web/mark.svg" alt="">MusicGenia <span>Studio</span></div>
@@ -327,7 +337,16 @@
     <button id="aboutGuide">Guía rápida</button>
    </div>
    <p><i data-lucide="laptop"></i>Tus archivos se procesan en este dispositivo.</p>
+   <button type="button" class="phoneLink" aria-haspopup="dialog"><i data-lucide="smartphone"></i>Grabar desde el móvil</button>
   </div>
  </div>
+</dialog>
+<dialog id="phoneInfo" aria-labelledby="phoneTitle">
+ <form method="dialog"><button aria-label="Cerrar"><i data-lucide="x"></i></button></form>
+ <h2 id="phoneTitle">Graba desde el móvil</h2>
+ <p>Escanea el código con la cámara del teléfono para abrir MusicGenia en el navegador.</p>
+ <img src="web/phone.svg" loading="lazy" alt="Código QR de la versión móvil pública de MusicGenia" width="246" height="246">
+ <p>Graba hasta 15 segundos o elige un vídeo. Prueba las tres canciones y comparte tu montaje.</p>
+ <a href="mobile.html" target="_blank" rel="noopener">Probar aquí la versión móvil <i data-lucide="arrow-up-right"></i></a>
 </dialog>
 <div id="dropTarget" hidden><div><i data-lucide="folder-input"></i>Suelta tu vídeo, música o proyecto .ritmo</div></div></body></html>

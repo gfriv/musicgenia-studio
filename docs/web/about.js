@@ -70,6 +70,10 @@ window.MGAbout=(()=>{
  movie.onerror=()=>{if(panel.open&&movie.hasAttribute('src'))$('demoError').hidden=false};
  panel.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>demo(b.dataset.example));
  for(const b of all('[aria-controls="about"]'))b.addEventListener('click',()=>open(b));
+ for(const b of all('.phoneLink'))b.onclick=()=>{
+  movie.pause();$('phoneInfo').showModal()
+ };
+ $('phoneInfo').addEventListener('keydown',e=>e.stopPropagation());
  click('closeAbout',leave);
  click('aboutClips',()=>use('clips'));
  click('aboutImport',()=>use('import'));
