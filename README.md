@@ -12,6 +12,28 @@ Al entrar, elige **Ritmo** para dar más espacio al vídeo o **Onda 98** para ed
 
 El analizador de Onda 98 calcula las frecuencias a partir de las pistas de la mezcla seleccionada antes del limitador final. El deslizador de la parte superior permite buscar un instante. En móvil se puede usar la barra bajo la onda. Si has activado la reducción de movimiento, el espectro se actualiza al pausar o mover la posición.
 
+## Clips para redes
+
+[**Abrir Clips**](https://gfriv.github.io/musicgenia-studio/#clips) · [Vinilo](https://gfriv.github.io/musicgenia-studio/clips/vinilo.mp4) · [Órbita](https://gfriv.github.io/musicgenia-studio/clips/orbita.mp4) · [Tríptico](https://gfriv.github.io/musicgenia-studio/clips/triptico.mp4)
+
+![Órbita en el editor de clips, con selector de escena e inicio](docs/web/preview-clips.webp)
+
+**Prueba con una canción.** Pulsa **Importar**, abre tu MP3 o WAV como música y elige **Clips**. Los ejemplos Vinilo y Órbita se generaron en la web con el archivo «Brava», sin vídeo de entrada. Las animaciones reaccionan a las frecuencias y los acentos de la mezcla. También puedes probar Relieve y Estampa. Con metraje puedes mantener la imagen en Cartel o hacer un Tríptico de detalles a color.
+
+1. En **Fragmento** elige la duración. El editor busca hasta tres intervalos distintos. Compara los motivos y escucha cada uno. Arrastra la selección sobre la onda para desplazarla y ajusta el inicio fotograma a fotograma con las flechas junto al contador. **Todo** usa la duración del montaje actual.
+2. En **Diseño** prueba una escena, un color y un formato. En **Texto** escribe las dos líneas, cambia su altura o quítalas. Puedes activar el espectro y la pulsación del título por separado. El reproductor de Clips trabaja con la toma que estabas escuchando. Al volver conserva la posición de la mesa.
+3. **Portada PNG** guarda el fotograma que ves. **Exportar clip** descarga un vídeo. **Paquete** previsualiza varios encuadres y genera un ZIP con vídeo y portada por cada formato seleccionado. Si incluyes subtítulos, también entrega los SRT y VTT del tramo, con tiempos desde cero. Para conservar el diseño de B, vuelve a la mesa y guarda el proyecto .ritmo.
+4. Si hay voz, comprueba los dos extremos. La selección usa la energía, los ataques, los cortes, los intervalos de voz estimados y los subtítulos disponibles. Puede empezar a mitad de una frase. Revisa también que el texto no tape la cara en cada formato.
+
+| Formato | Píxeles |
+|---|---|
+| 9:16 | 720 × 1280 |
+| 4:5 | 864 × 1080 |
+| 1:1 | 1080 × 1080 |
+| 16:9 | 1280 × 720 |
+
+La edición de clips funciona sin descargas de modelos ni envíos de material. El navegador prepara los vídeos del ZIP en serie. El tiempo y el uso de memoria aumentan con el número de formatos y la duración. En equipos limitados, prueba primero con seis segundos y un formato.
+
 ## Una prueba de un minuto
 
 1. **Secuencia.** Toca el vídeo para escuchar. Páralo en el cambio de plano. Arrastra la onda para adelantar o retrasar la música, hasta dos segundos. Cada paso equivale a 40 ms en la cuadrícula de 25 fps. **Al pulso** acerca el ataque detectado más próximo. El ajuste queda reflejado en B. **Aplicar** sale de la escucha en bucle y **Deshacer** revierte el cambio.
@@ -115,6 +137,8 @@ También puedes ejecutar las comprobaciones siguientes desde la raíz del proyec
 
 - `node tests/sequence.test.cjs` verifica el desplazamiento, los acentos, el pulso, el procesado, la referencia fija y la equivalencia del audio al elegir una toma.
 - `python tests/ritmo-ui.py --movie` recorre los tres modos, la comparación, la importación, las exportaciones y el diseño móvil. Verifica píxeles del título en un vídeo cuadrado. Abre un navegador aislado.
+- `node tests/highlights.test.cjs` prueba los fragmentos sugeridos, los silencios, la voz, los subtítulos y la respuesta del espectro.
+- `python tests/clips-ui.py --movie` prueba las escenas, la importación de un MP3, el ZIP, la reapertura del proyecto y la correspondencia entre portada y vídeo. `python tests/video-scenes.py` comprueba los tiempos de las escenas. Para las pruebas de vídeo instala NumPy e imageio-ffmpeg.
 - `python tests/project-ui.py --movie` prueba las dos mesas, preferencias, espectro, extensión de una canción, guardado y reapertura de archivos, subtítulos en el MP4 y tamaños de pantalla.
 - `node tests/autosync.test.cjs` y `node tests/subtitles.test.cjs` comprueban la sincronización y la gestión de subtítulos.
 - `python tests/video-export.py msedge` comprueba la sincronía de imagen y audio con FFmpeg. Requiere NumPy e imageio-ffmpeg.

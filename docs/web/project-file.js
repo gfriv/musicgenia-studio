@@ -43,6 +43,7 @@ window.ProjectFile=(()=>{
   const d=number(s.duration,5,p.duration);
   check([p.duration,15,10,6].includes(d));
   const obj={key:p.key,duration:d,...regionState(s,d),caption:caption(s.caption,d),cuts:{}};
+  if(s.clip&&window.Clips)obj.clip=window.Clips.sanitize(s.clip,d,!!p.video);
   const ranges={energy:[0,100],seed:[0,10000000],gain:[-24,8],lift:[-18,8],duck:[0,24],
    voiceGain:[-24,8],fxGain:[-24,8],tempo:[0,180],swing:[0,60],fadeIn:[0,5],fadeOut:[0,5],
    offsetFrames:[-50,50],warmth:[0,100],width:[0,100],songStart:[0,60]};

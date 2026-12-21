@@ -1,18 +1,23 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MusicGenia · Ritmo</title><meta name="theme-color" content="#151312">
-<link rel="icon" href="web/mark.svg"><link rel="stylesheet" href="web/style.css?v=5.0">
-<link rel="stylesheet" href="web/ritmo.css?v=5.0">
-<link rel="stylesheet" href="web/edition.css?v=5.0">
-<link rel="stylesheet" href="web/autosync.css?v=5.0">
-<link rel="stylesheet" href="web/subtitles.css?v=5.0">
-<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=5.0"></script><script defer src="web/browser.js?v=5.0"></script><script defer src="web/video.js?v=5.0"></script><script defer src="web/fflate.js"></script><script defer src="web/jepa-ui.js?v=5.0"></script><script defer src="web/app.js?v=5.0"></script><script defer src="web/console.js?v=5.0"></script><script defer src="web/directors.js?v=5.0"></script><script defer src="web/project-file.js?v=5.0"></script>
-<script defer src="web/autosync.js?v=5.0"></script>
-<script defer src="web/subtitles.js?v=5.0"></script>
-<link rel="stylesheet" href="web/onda.css?v=5.0">
-<script defer src="web/design.js?v=5.0"></script>
-<script defer src="web/spectrum.js?v=5.0"></script>
-<script defer src="web/ritmo.js?v=5.0"></script></head>
+<link rel="icon" href="web/mark.svg"><link rel="stylesheet" href="web/style.css?v=6.0">
+<link rel="stylesheet" href="web/ritmo.css?v=6.0">
+<link rel="stylesheet" href="web/edition.css?v=6.0">
+<link rel="stylesheet" href="web/autosync.css?v=6.0">
+<link rel="stylesheet" href="web/subtitles.css?v=6.0">
+<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=6.0"></script><script defer src="web/browser.js?v=6.0"></script><script defer src="web/video.js?v=6.0"></script><script defer src="web/fflate.js"></script><script defer src="web/jepa-ui.js?v=6.0"></script><script defer src="web/app.js?v=6.0"></script><script defer src="web/console.js?v=6.0"></script><script defer src="web/directors.js?v=6.0"></script><script defer src="web/project-file.js?v=6.0"></script>
+<script defer src="web/autosync.js?v=6.0"></script>
+<script defer src="web/subtitles.js?v=6.0"></script>
+<link rel="stylesheet" href="web/onda.css?v=6.0">
+<script defer src="web/design.js?v=6.0"></script>
+<script defer src="web/spectrum.js?v=6.0"></script>
+<link rel="stylesheet" href="web/clips.css?v=6.0">
+<script defer src="web/highlights.js?v=6.0"></script>
+<script defer src="web/pressing.js?v=6.0"></script>
+<script defer src="web/clip-art.js?v=6.0"></script>
+<script defer src="web/clips.js?v=6.0"></script>
+<script defer src="web/ritmo.js?v=6.0"></script></head>
 <body data-mode="seq">
 <header>
  <button id="designs" class="brand" title="Cambiar diseño o ver la bienvenida" aria-label="Cambiar diseño"><img alt="" src="web/mark.svg"><span>MusicGenia</span><i data-lucide="palette"></i></button>
@@ -25,6 +30,7 @@
  <button data-mode="seq" aria-pressed="true"><i data-lucide="gallery-horizontal-end"></i>Secuencia</button>
  <button data-mode="keys" aria-pressed="false"><i data-lucide="grid-2x2"></i>Teclas</button>
  <button data-mode="studio" aria-pressed="false"><i data-lucide="sliders-vertical"></i>Estudio</button>
+ <button id="openClips" title="Diseñar un clip para redes"><i data-lucide="clapperboard"></i>Clips</button>
  <button id="toAI" title="Analizar música e imagen"><i data-lucide="scan-line"></i>JEPA</button>
  </div><span class="space"></span>
  <div class="cluster"><button id="undo" class="icon" title="Deshacer · Ctrl Z" disabled><i data-lucide="undo-2"></i></button><button id="redo" class="icon" title="Rehacer · Ctrl Y" disabled><i data-lucide="redo-2"></i></button></div>
@@ -136,10 +142,82 @@
  <p id="jeNotice"></p>
  <button id="minJE" class="plain">Minimizar</button> <button id="jeStop" class="outline">Cancelar análisis</button>
 </dialog>
+<dialog id="clips" aria-labelledby="clipHeading" data-clip-page="art">
+ <div class="clipTop">
+  <button id="leaveClips" aria-label="Volver a la mesa" title="Volver a la mesa"><i data-lucide="arrow-left"></i></button>
+  <h1 id="clipHeading">Clips</h1>
+  <span id="clipProject"></span>
+  <div class="clipActions">
+   <button id="coverPNG" title="Guardar este fotograma como PNG" aria-label="Guardar portada PNG"><i data-lucide="image-down"></i><span>Portada PNG</span></button>
+   <button id="packClips" aria-label="Paquete para redes en varios formatos" title="Paquete para redes"><i data-lucide="package"></i><span>Paquete</span></button>
+   <button id="saveClip">Exportar clip<i data-lucide="arrow-up-right"></i></button>
+  </div>
+ </div>
+ <div id="clipTabs"><button data-page="art" aria-pressed="true">Diseño</button><button data-page="part">Fragmento</button><button data-page="type">Texto</button></div>
+ <div id="clipArt" class="clipPanel">
+  <div class="clipHeading"><h2>Escena</h2><i data-lucide="layers-2"></i></div>
+  <div id="clipScenes"></div>
+  <div class="clipHeading"><h2>Color</h2><output id="colorName"></output></div>
+  <div id="clipColors"></div>
+  <div class="clipHeading"><h2>Formato</h2><output id="clipSize"></output></div>
+  <div id="clipAspects" class="clipChoice">
+   <button data-aspect="story" title="Reels y Shorts">9:16</button>
+   <button data-aspect="post" title="Publicación vertical">4:5</button>
+   <button data-aspect="square" title="Cuadrado">1:1</button>
+   <button data-aspect="wide" title="Panorámico">16:9</button>
+  </div>
+  <label class="clipSlide" id="clipFocusBlock" for="clipFocus">Encuadre<input type="range" min="0" max="100" step="1" id="clipFocus"></label>
+  <label class="clipCheck"><input id="showSpectrum" type="checkbox">Espectro musical</label>
+ </div>
+ <div id="clipStage">
+  <button id="clipDisplay" aria-label="Reproducir o pausar el clip"><canvas id="clipCanvas"></canvas></button>
+  <div id="clipNotice" role="status" hidden></div>
+ </div>
+ <div id="clipOptions" class="clipPanel">
+  <div id="clipPart">
+   <div class="clipHeading"><h2>Fragmento</h2><output id="clipLen"></output></div>
+   <div id="clipLengths" class="clipChoice"></div>
+   <div id="clipOffset">
+    <span>Inicio</span><button id="clipBack" title="Atrás un fotograma" aria-label="Atrás un fotograma"><i data-lucide="chevron-left"></i></button>
+    <output id="clipStart"></output><button id="clipForward" title="Adelante un fotograma" aria-label="Adelante un fotograma"><i data-lucide="chevron-right"></i></button>
+   </div>
+   <div id="clipMoments"></div>
+  </div>
+  <div id="clipType">
+   <div class="clipHeading"><h2>Texto</h2><button id="clearClip" title="Quitar las dos líneas"><i data-lucide="eraser"></i>Quitar</button></div>
+   <label><input id="clipTitle" aria-label="Título del clip" placeholder="Título" maxlength="36" autocomplete="off"></label>
+   <label><input id="clipLine" aria-label="Segunda línea" placeholder="Artista o segunda línea" maxlength="38" autocomplete="off"></label>
+   <label class="clipSlide">Altura<input type="range" min="20" max="78" step="1" id="clipY"></label>
+   <label class="clipCheck"><input type="checkbox" id="typePulse">Título al pulso</label>
+   <label class="clipCheck" id="clipSubsBlock"><input type="checkbox" id="clipSubs">Incluir subtítulos</label>
+  </div>
+ </div>
+ <div id="clipTransport">
+  <div id="clipButtons">
+   <button id="clipPlay" aria-label="Reproducir" title="Reproducir o pausar · Espacio"><i data-lucide="play"></i></button>
+   <div><output id="clipTime"></output><span id="clipTotal"></span></div>
+  </div>
+  <div id="clipStrip">
+   <canvas id="clipWave" tabindex="0" role="slider" aria-label="Posición en el montaje" aria-valuemin="0"></canvas>
+   <div id="clipTip">Arrastra la selección para mover el inicio</div>
+  </div>
+  <button id="clipLoop" aria-label="Repetir fragmento" title="Repetir fragmento" aria-pressed="true"><i data-lucide="repeat-2"></i></button>
+ </div>
+ <div id="clipBundle" hidden>
+  <div>
+   <div class="clipHeading"><h2>Paquete para redes</h2><button id="closeBundle" aria-label="Volver al clip"><i data-lucide="x"></i></button></div>
+   <p>Elige los formatos para el ZIP. Cada uno incluye el vídeo y una portada del fotograma que ves ahora.</p>
+   <div id="bundleFormats"></div>
+   <p id="bundleNote"></p>
+   <div class="bundleFooter"><button id="runBundle">Descargar ZIP<i data-lucide="download"></i></button></div>
+  </div>
+ </div>
+ <div id="clipJob" hidden><div><h2 id="clipMessage">Creando vídeo</h2><progress id="clipProgress" max="1" value="0"></progress><p>Mantén esta pestaña abierta.</p><button id="abortClip">Cancelar</button></div></div>
+</dialog>
 <div id="toast" role="status" hidden></div><dialog id="intro" aria-labelledby="welcomeTitle" aria-describedby="welcomeText">
  <div class="helloLogo"><img src="web/mark.svg" alt="">MusicGenia <button id="welcomeClose" title="Continuar con el diseño actual" aria-label="Cerrar"><i data-lucide="x"></i></button></div>
  <h1 id="welcomeTitle">Elige tu mesa de edición</h1>
- <p id="welcomeText" class="helloCopy">Abre un vídeo y añade tu música o prueba el ejemplo. Arrastra la onda para sincronizar un corte, marca acentos en Teclas y exporta el resultado.</p>
+ <p id="welcomeText" class="helloCopy">Abre un vídeo, añade tu música y arrastra la onda para sincronizar los cortes. Si solo tienes una canción, entra en Clips para convertirla en un vídeo para redes.</p>
  <div id="skinCards">
   <button data-choose="current" aria-label="Entrar en Ritmo">
    <img alt="Vista previa del editor Ritmo" src="web/preview-ritmo.webp">

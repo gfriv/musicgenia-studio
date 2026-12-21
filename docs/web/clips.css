@@ -1,0 +1,224 @@
+/* Clips */
+#modes #openClips{color:var(--blue)}
+@media(min-width:1251px) and (max-width:1539px){
+ #modes button{padding-inline:10px}
+ #modes {margin-inline:0 auto}
+ #import span{display:none}
+}
+@media(min-width:921px) and (max-width:1100px){
+ #designs span,#designs svg{display:none}
+ #modes button{padding-inline:6px}
+}
+@media(min-width:801px) and (max-width:975px){
+ #modes button{padding-inline:6px;font-size:13px}
+ #saves,#help,#import{padding-inline:5px}
+ #shelf{max-width:147px}
+ #designs svg{display:none}
+ header{gap:4px;padding-inline:8px}
+}
+@media(max-width:800px){
+ #modes{display:flex;gap:2px;transform:none;margin:0}
+ #modes button{flex:1 1 auto;padding-inline:5px;width:auto;gap:5px}
+}
+@media(max-width:620px){#modes svg{display:none}}
+@media(max-width:385px){#modes button{font-size:12px;padding-inline:2px}}
+#clips{
+ --edge:clamp(17px,1.65vw,34px);--col:clamp(284px,23vw,398px);
+ --base:#151412;--field:#22211f;--faint:#b5b1aa;--hair:#ffffff24;--hi:var(--blue);
+ width:100vw;height:100dvh;max-width:none;max-height:none;inset:0;position:fixed;
+ padding:0;margin:0;overflow:hidden;border:0;border-radius:0;color:#fffbf3;
+ background:var(--base);font:500 14px/1.35 DM,Arial,sans-serif;
+ grid-template-columns:var(--col) minmax(0,1fr) calc(var(--col) + 22px);
+ grid-template-rows:clamp(60px,8vh,78px) minmax(0,1fr) clamp(88px,12vh,118px);
+ grid-template-areas:'top top top' 'art stage options' 'transport transport transport'
+}
+#clips[open]{display:grid}
+#clips :where(button,output,span){font:inherit}
+#clips :where(button){min-height:0}
+#clips button{display:inline-flex;align-items:center;justify-content:center;line-height:1.2;gap:8px;padding:8px;border-radius:5px;font-weight:600;white-space:nowrap;letter-spacing:0}
+#clips :is(button,input,canvas):focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#clips :is(button:hover,button[aria-pressed=true]){color:var(--hi)}
+#clips button:disabled{opacity:.42}
+#clips button svg,#clips .clipHeading svg{width:17px;height:17px;flex-shrink:0}
+#clips [hidden]{display:none!important}
+#clips h1,#clips h2{color:inherit;margin:0}
+#clips h1{font:600 36px/.92 Barlow;letter-spacing:-.02em}
+#clips h2{font:650 clamp(16px,1.25vw,21px)/1.15 DM,sans-serif;letter-spacing:-.025em}
+#clips label{color:var(--faint);font-size:14px;display:flex;gap:12px;align-items:center}
+#clips p{color:var(--faint);font-size:14px;margin:8px 0}
+#clips input:not([type=checkbox],[type=range]){display:block;color:#fffbf3;background:var(--field);border:1px solid var(--hair);padding:10px 11px;width:100%;font-size:15px;line-height:1.12}
+#clips input::placeholder{color:var(--faint)}
+#clips input[type=checkbox]{appearance:auto;width:17px;height:17px;margin:0;padding:0;accent-color:var(--hi);cursor:pointer}
+#clips input[type=range]{appearance:none;min-width:0;flex:1;padding:0;height:4px;border:0;background:#ffffff4d;cursor:pointer;accent-color:var(--hi)}
+#clips output,#clips time{font:500 12px/1.1 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;color:var(--faint)}
+.clipTop,.clipActions,.clipHeading,#clipOffset,#clipTransport,#clipButtons,#clipTabs{display:flex;align-items:center}
+.clipTop{grid-area:top;gap:17px;padding-inline:var(--edge);border-bottom:1px solid var(--hair)}
+#clips #leaveClips,#clips #coverPNG,#clips #clipLoop{border:1px solid var(--hair);height:39px;padding:0 12px}
+#clips #leaveClips{width:39px}
+#clips #leaveClips svg{width:20px;height:20px}
+#clipProject{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:1px solid var(--hair);padding-left:17px;color:var(--faint)}
+.clipActions{gap:10px;margin-left:auto}
+#clips #saveClip{background:var(--hi);color:#14130e;height:40px;padding-inline:18px;font-weight:760}
+#clips #saveClip:hover{filter:brightness(.93)}
+#clipTabs{display:none;grid-area:tabs}
+.clipPanel{min-width:0;overflow-y:auto;scrollbar-width:thin;padding:clamp(16px,2.7vh,32px) var(--edge)}
+#clipArt{grid-area:art;border-right:1px solid var(--hair)}
+#clipOptions{grid-area:options;border-left:1px solid var(--hair)}
+.clipHeading{justify-content:space-between;margin-bottom:clamp(11px,1.55vh,18px)}
+.clipHeading svg,.clipNote{color:var(--faint)}
+#clipArt .clipHeading:not(:first-child){margin-top:clamp(20px,3.2vh,36px)}
+#clipScenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px}
+#clips [data-scene]{display:flex;align-items:flex-start;flex-direction:column;gap:7px;position:relative;font-size:14px;padding:0;background:none}
+#clips [data-scene] canvas{display:block;width:100%;aspect-ratio:1.46;object-fit:cover;border-radius:5px;max-height:14vh;box-shadow:0 0 0 1px var(--hair)}
+#clips [data-scene][aria-pressed=true] canvas{outline:2px solid var(--hi);outline-offset:1px}
+#clips [data-scene][aria-pressed=true]::after{content:'';position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:100%;background:var(--hi);box-shadow:0 0 0 2px #1119}
+#clipColors{display:flex;gap:6px;justify-content:space-between}
+#clips [data-swatch]{padding:3px;flex:1;max-width:40px;aspect-ratio:1;border:1px solid transparent;border-radius:50%;min-height:0}
+#clips [data-swatch] i{display:block;width:100%;height:100%;border-radius:50%}
+#clips [data-swatch][aria-pressed=true]{border-color:white}
+.clipChoice{display:flex;gap:4px;border:1px solid var(--hair);padding:3px;border-radius:6px}
+#clips .clipChoice button{flex:1;font-size:13px;padding:9px 3px;min-height:0}
+#clips .clipChoice button[aria-pressed=true]{background:var(--hi);color:#181713}
+#clips .clipSlide,#clips .clipCheck{margin-top:16px;cursor:pointer;gap:10px}
+#clipStage{
+ grid-area:stage;min-width:0;min-height:0;position:relative;display:grid;place-items:center;
+ background:radial-gradient(#ffffff12 .68px,transparent 1px) 50% 50% / 15px 15px,radial-gradient(ellipse at center,#252320,#0b0a09 90%);
+ padding:clamp(14px,2vh,24px)
+}
+#clips #clipDisplay{display:block;position:absolute;inset:clamp(14px,2vh,24px);min-height:0;padding:0;background:none;border:0}
+#clipCanvas{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 24px #0007)}
+#clipNotice{position:absolute;bottom:15px;max-width:92%;background:#151412ef;border:1px solid var(--hair);padding:12px 20px;box-shadow:0 6px 24px #0005;border-radius:6px;pointer-events:none}
+#clipOffset{gap:10px;justify-content:space-between;margin:9px 0 13px;color:var(--faint)}
+#clipOffset span{margin-right:auto}
+#clips #clipOffset button{min-height:28px;padding:5px 7px;background:var(--field);border:1px solid var(--hair)}
+#clips #clipStart{color:var(--hi);min-width:64px;text-align:center}
+.clipNote{font-size:13px;margin:15px 0 3px}
+#clips [data-moment]{text-align:left;white-space:normal;display:flex;line-height:1.23;width:100%;gap:11px;padding:11px 0;background:none;border-bottom:1px solid var(--hair);border-radius:0}
+#clips [data-moment] b{color:var(--faint);font:600 20px/1 Barlow}
+#clips [data-moment]>span{flex:1;min-width:0}
+#clips [data-moment] strong{font:650 14px/1.25 DM,sans-serif;display:block}
+#clips [data-moment] span span{display:block;font:480 12px/1.25 DM,sans-serif;color:var(--faint);margin-top:3px}
+#clips [data-moment][aria-pressed=true] :is(b,time){color:var(--hi)}
+#clips #clipType{margin-top:clamp(15px,2.3vh,28px)}
+#clips #clearClip{font-size:13px;min-height:0;padding:4px;color:var(--faint)}
+#clips #clearClip svg{width:14px}
+#clipType label+label{margin-top:8px}
+#clipTransport{grid-area:transport;border-top:1px solid var(--hair);padding-inline:var(--edge);gap:clamp(16px,2vw,32px)}
+#clipButtons{gap:17px}
+#clips #clipPlay{width:52px;height:52px;border-radius:100%;background:var(--hi);color:#12120e}
+#clips #clipPlay svg{fill:currentColor;width:19px;height:19px}
+#clips #clipTime{color:#fff;font-size:17px}
+#clips #clipTotal{color:var(--faint);font-size:13px}
+#clipStrip{flex:1;min-width:0}
+#clipWave{width:100%;height:clamp(37px,5.4vh,58px);cursor:grab;touch-action:none;display:block}
+#clipWave:active{cursor:grabbing}
+#clipTip{font-size:12px;color:var(--faint);text-align:center;margin-top:5px}
+#clipJob{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#090909c9;backdrop-filter:blur(8px)}
+#clipJob>div{text-align:center;width:min(380px,86vw)}
+#clipJob progress{accent-color:var(--hi);width:100%;height:8px;margin:24px 0 9px}
+#clips #abortClip{margin:12px 0;border:1px solid var(--hair);padding-inline:20px}
+[data-skin=retro] #clips{--base:#252a3b;--field:#161c28;--faint:#bbc8d6;--hair:#78819988;--hi:#7effc6}
+[data-skin=retro] .clipTop,[data-skin=retro] #clipTransport{background:linear-gradient(#454961,#272b3e);box-shadow:inset 0 1px #8f99b2}
+[data-skin=retro] #clipStage{background:radial-gradient(#9affed1c .7px, transparent .95px) center / 12px 12px,#0b1115}
+[data-skin=retro] #clips h1,[data-skin=retro] #clips h2,[data-skin=retro] #clips #clipTime{font-family:Oxanium,DM,sans-serif}
+[data-skin=retro] #clips #clipTime{color:var(--hi)}
+[data-skin=retro] #clips :is(#saveClip,#clipPlay){background:linear-gradient(#ffdf95,#fe9d2a);border-radius:1px;box-shadow:var(--bevel)}
+[data-skin=retro] #clips :is(#clipLoop,#leaveClips,#coverPNG,.clipChoice button){background:var(--steel);box-shadow:var(--bevel);border-radius:1px}
+[data-skin=retro] #clips .clipChoice{border-radius:0;padding:2px;background:#1a2030}
+[data-skin=retro] #clips .clipChoice [aria-pressed=true]{background:#102922;color:var(--hi);box-shadow:inset 1px 2px 6px #0008}
+@media(min-width:921px) and (max-width:1120px){
+ #clips{--col:252px;--edge:14px}
+ #clips [data-moment]{gap:7px}
+}
+@media(min-width:921px) and (max-height:785px){
+ #clips .clipHeading{margin-bottom:9px}
+ #clips .clipPanel{padding-block:15px}
+ #clips .clipSlide,#clips .clipCheck,#clipArt .clipHeading:not(:first-child){margin-top:11px}
+ #clips #clipType{margin-top:10px}
+ #clips [data-moment]{padding-block:7px}
+ #clips input:not([type=checkbox],[type=range]){padding-block:8px}
+ #clipOffset{margin-block:8px}.clipNote{margin:9px 0 0}
+ #clips .clipChoice button{padding-block:7px}
+}
+@media(max-width:920px){
+ #clips{grid-template-areas:'top' 'stage' 'transport' 'tabs' 'opt';grid-template-columns:100%;
+  grid-template-rows:55px minmax(0,1.3fr) 60px 42px minmax(0,1fr);--edge:15px}
+ #clips .clipTop{gap:12px}
+ #clips h1{font-size:28px}
+ #clips #leaveClips,#clips #coverPNG,#clips #clipLoop{width:34px;height:34px;padding:0}
+ #clips #coverPNG span{display:none}
+ #clips #saveClip{height:34px;font-size:13px;padding:0 12px}
+ #clips #clipDisplay{inset:8px}
+ #clipTabs{display:flex;padding-inline:var(--edge);gap:10px;border-block:1px solid var(--hair)}
+ #clipTabs button{flex:1;padding:9px 3px;border-radius:0}
+ #clipTabs button[aria-pressed=true]{box-shadow:0 2px var(--hi)}
+ #clips .clipPanel{grid-area:opt;padding-block:15px 28px;border:none}
+ #clips:not([data-clip-page=art]) #clipArt,#clips[data-clip-page=art] #clipOptions,#clips:not([data-clip-page=type]) #clipType,#clips:not([data-clip-page=part]) #clipPart{display:none}
+ #clips #clipType{margin:0}
+ #clipScenes{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #clips [data-scene]{font-size:13px;gap:6px;min-height:0}
+ #clips [data-scene] canvas{max-height:10vh}
+ #clipArt .clipHeading:not(:first-child){margin-top:15px}
+ #clips .clipHeading{margin-bottom:10px}
+ #clipButtons,#clipTransport{gap:10px}
+ #clips #clipPlay{width:38px;height:38px}
+ #clipTip{display:none}
+ #clipWave{height:36px}
+ #clipNotice{font-size:13px;padding:8px 12px}
+ #clipTotal{display:none}
+ #clips #clipTime{font-size:13px}
+}
+@media(max-width:560px){
+ #clipProject{display:none}
+ #clipScenes{gap:8px}
+ #clipColors{justify-content:flex-start;gap:14px}
+ #clips [data-swatch]{max-width:34px}
+}
+@media(max-width:920px) and (max-height:530px){
+ #clips{grid-template-areas:'top top' 'stage tabs' 'stage opt' 'transport transport';grid-template-columns:minmax(0,1fr) minmax(295px,47%);grid-template-rows:46px 39px minmax(0,1fr) 54px}
+ #clipTabs{gap:0}
+ #clipTabs button{font-size:13px}
+}
+
+/* Export sheets share the same audio and reframe each output independently. */
+#clips #packClips{height:39px;border:1px solid var(--hair);padding-inline:13px}
+#clipBundle{position:absolute;inset:0;display:grid;place-items:center;z-index:4;background:#090909c7;backdrop-filter:blur(8px)}
+#clipBundle>div{background:var(--base);border:1px solid var(--hair);border-radius:8px;max-width:min(94vw,480px);width:100%;padding:18px 24px;max-height:95dvh;overflow-y:auto;box-shadow:0 10px 70px #0007}
+#clipBundle .clipHeading{margin:0}
+#bundleFormats{margin:16px 0}
+#clips #bundleFormats label{padding:9px;min-height:84px;gap:15px;cursor:pointer;color:inherit;display:grid;grid-template-columns:66px 1fr 22px;align-items:center;border-top:1px solid var(--hair)}
+#bundleFormats label:hover{background:#ffffff08}
+#bundleFormats canvas{justify-self:center;max-width:66px;max-height:66px;width:auto;height:auto}
+#bundleFormats small{display:block;color:var(--faint);font:500 12px DM;margin-top:3px}
+#bundleFormats label:has(input:checked) span{color:var(--hi)}
+#clips #runBundle{background:var(--hi);color:#171717;height:42px;width:100%;margin-top:8px}
+[data-skin=retro] #clips :is(#clipLoop,#leaveClips,#coverPNG,#packClips,.clipChoice button){color:#141931;text-shadow:0 1px #ffffff70;font-weight:750}
+[data-skin=retro] #clips .clipChoice button[aria-pressed=true],[data-skin=retro] #clips #clipLoop[aria-pressed=true]{color:var(--hi);background:#102922;box-shadow:inset 1px 2px 6px #0008;text-shadow:none}
+[data-skin=retro] #clips #packClips{background:var(--steel);box-shadow:var(--bevel);border-radius:1px}
+#clips #clipTime{display:inline-block;width:5ch}
+#clips #clipOffset :is(#clipBack,#clipForward):disabled{opacity:.35}
+@media(max-width:920px){
+ #clips #packClips{width:34px;height:34px;padding:0}
+ #clips #packClips span{display:none}
+}
+@media(max-width:450px){
+ #clips .clipActions{gap:6px}
+ #clips .clipTop{gap:9px}
+ #clips .clipPanel{padding-top:12px}
+ #clips .clipSlide,#clips .clipCheck,#clipArt .clipHeading:not(:first-child){margin-top:10px}
+ #clips .clipChoice button{padding-block:7px}
+ #clips [data-moment]{padding-block:8px}
+ #clips #clipOffset,.clipNote{margin-block:6px}
+}
+@media(max-width:355px){
+ #clips{--edge:9px}
+ #clips #saveClip{padding:0 8px;gap:2px}
+ #clips #saveClip svg{display:none}
+ #clips #clipTabs{gap:2px}
+ #clips #clipTabs button{font-size:13px}
+}
+
+@media(min-width:1350px){
+ header #modes{position:static;transform:none;margin-inline:auto;flex-shrink:0}
+ header>.space{display:none}
+}

@@ -1,6 +1,8 @@
 // El vídeo de entrada aporta solo imagen. Las URL blob pertenecen al llamante.
 // onProgress(fracción, modo). El Blob devuelto también lleva exportMode.
-window.makeMovie = async function(videoURL, originalDuration, targetDuration, wavBlob, onProgress, caption, signal) {
+// scene.draw(ctx, vídeo o null, tiempo absoluto) pinta el fotograma completo.
+// En un tramo, el WAV ya viene recortado y el MP4 comienza en el instante 0.
+window.makeMovie = async function(videoURL, originalDuration, targetDuration, wavBlob, onProgress, caption, signal, scene) {
   'use strict';
   const Audio = window.AudioContext || window.webkitAudioContext;
   const duration = Number(targetDuration);
@@ -10,9 +12,16 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
     throw new Error('La duración de salida debe ser positiva.');
   if (!wavBlob || typeof wavBlob.arrayBuffer !== 'function' || !wavBlob.size)
     throw new Error('Falta el WAV de la mezcla.');
-  if (!videoURL) throw new Error('Falta el vídeo de origen.');
-  const url = new URL(videoURL, document.baseURI);
-  if (url.protocol !== 'blob:' && (!/^https?:$/.test(url.protocol) || url.origin !== location.origin))
+  const offset = Number(scene?.start ?? 0);
+  const total = Number(scene?.total ?? (offset+duration));
+  if (!Number.isFinite(offset) || offset<0 || !Number.isFinite(total) || total<=0 ||
+      offset+duration>total+1/48000) throw new Error('El tramo queda fuera del montaje.');
+  if (scene && (typeof scene.draw!=='function' ||
+      ![scene.width,scene.height].every(n=>Number.isSafeInteger(n) && n>0)))
+    throw new Error('La escena necesita un dibujante y dimensiones válidas.');
+  if (!videoURL && !scene) throw new Error('Falta el vídeo de origen.');
+  const url = videoURL ? new URL(videoURL, document.baseURI) : null;
+  if (url && url.protocol !== 'blob:' && (!/^https?:$/.test(url.protocol) || url.origin !== location.origin))
     throw new Error('Elige un vídeo local o un recurso del propio estudio.');
 
   const videos = [], tracks = [], parts = [];
@@ -100,28 +109,57 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
     const resume = audio.resume().catch(()=>{});
     const decoded = bounded(wavBlob.arrayBuffer().then(b => audio.decodeAudioData(b)),
       24, 'La mezcla de sonido tardó demasiado en abrirse.');
-    const [main, buffer] = await Promise.all([loadVideo(), decoded]);
+    const [main, buffer] = await Promise.all([url ? loadVideo() : null, decoded]);
     if (!buffer.length) throw new Error('La mezcla de sonido está vacía.');
     const original = Number(originalDuration);
-    const available = Number.isFinite(main.duration) && main.duration > 0 ? main.duration : Infinity;
-    const length = original>0 && Number.isFinite(original) ? Math.min(original, available) : available;
+    const available = Number.isFinite(main?.duration) && main.duration > 0 ? main.duration : Infinity;
+    const length = !main ? total :
+      original>0 && Number.isFinite(original) ? Math.min(original, available) : available;
     if (!Number.isFinite(length)) throw new Error('Se desconoce la duración del vídeo original.');
-    const cut = duration*.52;
-    const skip = Math.max(0,length-duration);
-    const crop=typeof Ritmo!=='undefined'?Ritmo.windowRect(main,caption):{x:0,y:0,w:main.videoWidth,h:main.videoHeight};
-    const scale = Math.min(1,1920/Math.max(crop.w,crop.h),1080/Math.min(crop.w,crop.h));
-    canvas.width = Math.max(2,Math.floor(crop.w*scale/2)*2);
-    canvas.height = Math.max(2,Math.floor(crop.h*scale/2)*2);
+    // El corte pertenece al montaje entero, no al fragmento exportado.
+    const cut = total*.52;
+    const skip = Math.max(0,length-total);
+    const afterCut = t => t+1e-9>=cut;
+    const sourceAt = t => t+(afterCut(t) ? skip : 0);
+    const seekFrame = async (video,t) => {
+      // La muestra cae justo dentro del fotograma, incluso en los cortes.
+      const target = Math.min(Math.max(0,length-.0005),sourceAt(t)+.0001);
+      if (video.seeking || Math.abs(video.currentTime-target)>.0002)
+        await frameReady(video,()=>{video.currentTime=target;},'No se pudo leer un fotograma.');
+    };
+    let crop;
+    if (scene) {
+      canvas.width=scene.width;
+      canvas.height=scene.height;
+    } else {
+      crop=typeof Ritmo!=='undefined'?Ritmo.windowRect(main,caption):{x:0,y:0,w:main.videoWidth,h:main.videoHeight};
+      const scale = Math.min(1,1920/Math.max(crop.w,crop.h),1080/Math.min(crop.w,crop.h));
+      canvas.width = Math.max(2,Math.floor(crop.w*scale/2)*2);
+      canvas.height = Math.max(2,Math.floor(crop.h*scale/2)*2);
+    }
     const title = document.createElement('canvas');
     if (document.fonts) {
       await bounded(Promise.all([document.fonts.load('800 32px Barlow'),
         document.fonts.load('italic 590 32px Display'),document.fonts.ready]));
     }
-    if(caption?.enabled) {
+    if(!scene && caption?.enabled) {
       title.width=canvas.width;title.height=canvas.height;
       Ritmo.typeArt(title,caption);
     }
+    let sceneFailed=false;
     const draw = (video,t) => {
+      if (scene) {
+        ctx.save();
+        ctx.beginPath();
+        try {
+          const rendered=scene.draw(ctx,video,t);
+          if (typeof rendered?.then==='function') throw Error('La escena debe dibujarse de forma síncrona.');
+        } catch (error) {
+          sceneFailed=true;
+          throw error;
+        } finally { ctx.restore(); }
+        return;
+      }
       ctx.drawImage(video,crop.x,crop.y,crop.w,crop.h,0,0,canvas.width,canvas.height);
       if(caption?.enabled)ctx.drawImage(title,0,0);
       ctx.save();
@@ -130,13 +168,10 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
     if (mode==='webcodecs') {
       try {
         const {preciseMovie}=await bounded(import('./mp4.js'));
-        const drawAt=async t=>{
+        const drawAt=async elapsed=>{
           check();
-          // La muestra cae justo dentro del fotograma, incluso en los cortes.
-          const target=Math.min(Math.max(0,length-.0005),t+(t>=cut?skip:0)+.0001);
-          if (Math.abs(main.currentTime-target)>.0002) {
-            await frameReady(main,()=>{ main.currentTime=target; },'No se pudo leer un fotograma.');
-          }
+          const t=offset+elapsed;
+          if (main) await seekFrame(main,t);
           check();
           draw(main,t);
         };
@@ -144,23 +179,23 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
         return finish(blob);
       } catch (err) {
         check();
+        if (sceneFailed) throw err;
         console.warn('Se usará la grabación en tiempo real.',err.message);
         mode='realtime';
         progress(0);
-        await frameReady(main,()=>{main.currentTime=0;},'No se pudo reiniciar el vídeo.');
       }
     }
     if (!window.MediaRecorder || !window.MediaStream || !canvas.captureStream)
       throw new Error('Este navegador no permite grabar la imagen y el sonido.');
     await bounded(resume,6,'Pulsa Exportar de nuevo con la pestaña activa para habilitar el audio.');
     let ending;
-    if (skip > 0) {
+    if (main) await seekFrame(main,offset);
+    if (main && skip>0 && !afterCut(offset) && offset+duration>cut) {
       ending = await loadVideo();
-      await frameReady(ending, () => { ending.currentTime = cut+skip; },
-        'El vídeo no permite preparar el salto al tramo final.');
+      await seekFrame(ending,cut);
     }
     check();
-    draw(main,0);
+    draw(main,offset);
     output = audio.createMediaStreamDestination();
     sound = audio.createBufferSource();
     sound.buffer = buffer;
@@ -170,7 +205,8 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
     tracks.push(imageTrack, ...output.stream.getAudioTracks());
     if (tracks.length < 2) throw new Error('No hay pista de sonido disponible.');
     const stream = new MediaStream(tracks);
-    await bounded(main.play(), 8, 'El navegador ha bloqueado la reproducción del vídeo.');
+    if (main && offset<length)
+      await bounded(main.play(), 8, 'El navegador ha bloqueado la reproducción del vídeo.');
     recorder = openRecorder(stream);
     await new Promise((resolve,reject) => {
       let active = main, finished = false, previous = -1, lastDraw = -1;
@@ -189,23 +225,25 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
       function paint() {
         try {
           check();
-          const t = audio.currentTime-start;
-          if (t >= duration) {
+          const elapsed = audio.currentTime-start, t = offset+elapsed;
+          if (elapsed >= duration) {
             finished = true;
-            active.pause();
+            active?.pause();
             finalizeTimer = setTimeout(() => fail('No se pudo finalizar el archivo de vídeo.'),6500);
             recorder.stop();
             return;
           }
-          if (ending && active === main && t >= cut) {
+          if (ending && active === main && afterCut(t)) {
             main.pause();
             active = ending;
             active.play().catch(() => fail('No se ha podido reproducir el tramo final.'));
             lastDraw = -1;
           }
-          if (active.error) return fail('Se ha perdido el acceso al vídeo de origen.');
-          if (active.readyState >= 2 && !active.seeking) {
-            const expected = Math.min(length, t+(active===ending ? skip : 0));
+          if (active?.error) return fail('Se ha perdido el acceso al vídeo de origen.');
+          if (!active) {
+            draw(null,t);
+          } else if (active.readyState >= 2 && !active.seeking) {
+            const expected = Math.min(length,sourceAt(t));
             const drift = expected-active.currentTime;
             // Una escena más corta que la música mantiene su último fotograma.
             if (t>=length && !ending) active.pause();
@@ -220,8 +258,8 @@ window.makeMovie = async function(videoURL, originalDuration, targetDuration, wa
           } else if (lastDraw>=0 && t-lastDraw>1.5) {
             return fail('Se ha interrumpido la lectura del vídeo durante el montaje.');
           }
-          if (t-previous>=.08) { progress(Math.min(.999,t/duration)); previous=t; }
-          tick=setTimeout(paint, Math.max(2, Math.min(17,(duration-t)*1000)));
+          if (elapsed-previous>=.08) { progress(Math.min(.999,elapsed/duration)); previous=elapsed; }
+          tick=setTimeout(paint, Math.max(2, Math.min(17,(duration-elapsed)*1000)));
         } catch(error) { reject(error); }
       }
       paint();
