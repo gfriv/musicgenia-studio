@@ -50,25 +50,25 @@ window.Clips=(()=>{
   if(wave.width!==Math.round(r*width)||wave.height!==Math.round(r*height)){
    wave.width=Math.round(width*r);wave.height=Math.round(height*r)
   }
-  const g=wave.getContext('2d'),accent=document.body.dataset.skin==='retro'?'#78ffbc':'#f8ff21';
+  const g=wave.getContext('2d'),{wave:[accent,dim,cut],light}=StudioSkin.signals();
   const a=width*o.start/total,b=width*(o.start+o.duration)/total,mid=height/2;
   g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,width,height);
-  g.fillStyle=accent+'12';g.fillRect(a,0,b-a,height);
+  g.fillStyle=accent+'1c';g.fillRect(a,0,b-a,height);
   const n=Math.max(2,Math.floor(width/3)),energy=m.vu;
   for(let i=0;i<n;i++){
    const k=Math.floor(i*energy[0].length/n),x=width*i/n;
    const h=Math.max(1.6,(mid-5)*Math.min(1,Math.sqrt(Math.max(energy[0][k],energy[1][k])*4.8)));
-   g.fillStyle=x>=a&&x<b?accent:'#757471';g.fillRect(x,mid-h,2,h*2)
+   g.fillStyle=x>=a&&x<b?accent:dim;g.fillRect(Math.round(x*r)/r,mid-h,2,h*2)
   }
-  for(const t of m.shots||[]){g.fillStyle='#fffc';g.fillRect(t/total*width,0,1,6)}
+  g.fillStyle=cut;for(const t of m.shots||[])g.fillRect(Math.round(t/total*width*r)/r,0,1,6);
   g.strokeStyle=accent;g.lineWidth=1;g.strokeRect(a+.5,.5,b-a-1,height-1);
   if(o.duration<total){
    const handle=Math.min(7,(b-a)*.15);g.fillStyle=accent;
    g.fillRect(a,0,handle,height);g.fillRect(b-handle,0,handle,height);
-   g.fillStyle='#222';g.fillRect(a+handle/2,mid-6,1,12);g.fillRect(b-handle/2,mid-6,1,12)
+   g.fillStyle='#101113';g.fillRect(a+handle/2,mid-6,1,12);g.fillRect(b-handle/2,mid-6,1,12)
   }
-  const x=clamp(position/total*width,1,width-1);
-  g.fillStyle='#fff';g.fillRect(x-1,0,2,height);
+  const x=Math.round(clamp(position/total*width,1,width-1)*r)/r;
+  g.fillStyle=light;g.fillRect(x-1,0,2,height);
   g.beginPath();g.moveTo(x-5,0);g.lineTo(x+5,0);g.lineTo(x,7);g.fill()
  }
  function timeFor(t){return Math.max(0,StudioWeb.time(t,total,data.project.duration))}

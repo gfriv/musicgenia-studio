@@ -102,8 +102,9 @@
   const p=clamp(time/cut.duration,0,1);
   $('seek').value=time;$('clock').textContent=label(time)+' / '+label(cut.duration)+' s';
   const w=wave.canvas.width;wave.clearRect(0,0,w,64);
+  const color={brava:'#ff794e',ultramar:'#71c5ea','luz-baja':'#eac48d'}[cut.style];
   peaks.forEach((v,i)=>{
-   wave.fillStyle=i/peaks.length<p?'#f7ff26':'#777771';
+   wave.fillStyle=i/peaks.length<p?color:'#7c7d82';
    wave.fillRect(i*w/peaks.length,32-v/2,3.8,v)
   });
   wave.fillStyle='#fff';wave.fillRect(clamp(w*p,0,w-4),2,4,60)

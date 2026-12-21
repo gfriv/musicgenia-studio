@@ -2,7 +2,7 @@
 @font-face{font-family:Archivo;src:url(Archivo.woff2);font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:Barlow;src:url(Barlow600.woff2);font-weight:600;font-display:swap}
 @font-face{font-family:Barlow;src:url(Barlow800.woff2);font-weight:800;font-display:swap}
-:root{color-scheme:dark;--acid:#f7ff26;--ink:#fffcf4;--muted:#c0bdb7;--floor:#121210;--line:#ffffff26;--pad:clamp(15px,5vw,27px);--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px);--bottom:max(12px,var(--safeB))}
+:root{color-scheme:dark;--acid:#ff794e;--ink:#fffcf4;--muted:#c0bdb7;--floor:#121210;--line:#ffffff26;--pad:clamp(15px,5vw,27px);--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px);--bottom:max(12px,var(--safeB))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:#080807;color:var(--ink);font:500 16px/1.4 DM,Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -163,4 +163,64 @@ input[type=range]{width:100%;height:38px;accent-color:var(--acid);margin:0}
 @media(prefers-reduced-motion:no-preference){
  .playing .rack [aria-pressed=true] i{animation:spin 4s linear infinite}
  @keyframes spin{to{transform:rotate(360deg)}}
+}
+
+/* El mismo disco identifica el estudio y su versión de bolsillo. */
+:root{--acid:#ff794e;--ink:#f9f8f6;--muted:#bbbcc3;--line:#ffffff2b;--floor:#121315}
+body{background:radial-gradient(ellipse at center,#28292d,#0c0d0f 77%)}
+#home{background:#121315}
+#home:after{background:linear-gradient(to bottom,#0f101477,transparent 16%,transparent 31%,#0f101438 40%,#101114ab 56%,#121315 82%)}
+#home .brand,.brand{font:770 21px/1 Archivo,sans-serif;letter-spacing:-.06em;gap:8px}
+.brand img,#editor .brand img{width:1.55em;height:1.55em}
+#home .brand img{filter:brightness(0) invert(1)}
+#home header{min-height:74px}
+#home .glass{background:#12131586;border:1px solid #ffffff4d;font-size:13px;font-weight:600;backdrop-filter:blur(15px)}
+#home #sample{border-radius:8px;gap:7px;min-height:38px;background:#0e0e10b8;padding:0 13px 0 9px}
+#sample svg{color:#ff895f}
+#home h1{font-family:DM,Arial,sans-serif;font-size:clamp(50px,min(16vw,8.35dvh),76px);font-weight:770;line-height:.96;letter-spacing:-.068em;margin:19px 0 13px}
+#home h1 em{color:#ff895e;letter-spacing:-.07em}
+#home .pitch p{font-weight:490;line-height:1.4;color:#f1eeea}
+#home .primary,.primary{background:#ff794e;color:#17120e;border-radius:12px}
+#home .primary{font-weight:750}
+.second{background:#242529;color:#f8f7f4;border-radius:12px}
+#editor .brand{font-size:18px}
+#editor header{min-height:60px}
+#stage{box-shadow:0 0 0 1px #ffffff21,0 6px 21px #0005}
+#playCue{background:#101114aa;border-color:#ffffff69}
+#clock{font:500 12px DM,sans-serif;font-variant-numeric:tabular-nums}
+.rack{gap:8px}
+.rack button{background:#1e1f23;border-color:#36373b;gap:3px 7px}
+.rack button[aria-pressed=true]{background:#34221d;border-color:#ff8054;box-shadow:none}
+.rack [data-style=ultramar][aria-pressed=true]{background:#182935;border-color:#71c5ea}
+.rack [data-style=luz-baja][aria-pressed=true]{background:#332b21;border-color:#eac48d}
+.rack b{font-weight:670}
+.rack i{background:radial-gradient(circle,#111 0 5%,#f87845 6% 33%,#0c0d10 35% 36%,transparent 37%),repeating-radial-gradient(circle,#0008 1px,#fff2 1.7px),conic-gradient(#101011,#505051 20%,#101014 30%,#27272b 50%,#717179 73%,#171719 81%,#151519);box-shadow:0 0 0 1px #ffffff35}
+.rack [data-style=luz-baja] i{filter:sepia(.84) brightness(1.25)}
+dialog{background:#1c1d21;color:#f7f6f1;border-radius:18px}
+h2{font:710 clamp(24px,6.6vw,32px)/1.1 DM,sans-serif;letter-spacing:-.045em}
+input[type=text],select{background:#121316}
+#settings .fine{border-color:#ffffff1a}
+#toast{font-weight:540}
+@media(max-height:740px){
+ #home header{min-height:60px}
+ #home h1{font-size:clamp(45px,7.6dvh,57px);margin:12px 0}
+ #editor header{min-height:52px}
+}
+@media(max-height:635px) and (orientation:portrait){
+ #home h1{font-size:9.55vw;letter-spacing:-.065em}
+ #home h1 em{margin-left:5px}
+}
+@media(max-width:370px){
+ #home .brand{font-size:18px}
+ #home .glass{font-size:12px}
+ #editor .brand{font-size:16px}
+ .rack button{gap:3px}
+ .rack b{font-size:12px}
+}
+@media(max-height:550px) and (min-width:520px){
+ #home:after{background:linear-gradient(90deg,transparent 20%,#121315 52%)}
+ #home h1{font-size:4.7vw;margin:7px 0 10px}
+ #home header{width:45%}
+ #home .brand{font-size:17px}
+ #home .glass{font-size:12px;padding:0 10px}
 }

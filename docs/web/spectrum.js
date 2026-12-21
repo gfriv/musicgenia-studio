@@ -100,8 +100,8 @@
         const hot=j>=rows-2, warm=j>=rows-4, tip=peak===j+1;
         const on=j<level || tip;
         g.fillStyle=!on?(hot?'#402922':warm?'#393624':'#18312b'):
-          hot?(tip?'#ff8b63':'#ff5135'):warm?(tip?'#ffdf86':'#ffbd42'):
-          tip?'#daffee':j>=rows/2?'#9cfbb1':'#57e6b3';
+          hot?(tip?'#ff8b63':'#ff5135'):warm?(tip?'#ffdf86':'#ffbd68'):
+          tip?'#e4fff5':j>=rows/2?'#7fffd0':'#57e6b3';
         g.fillRect(x,y,Math.max(1,right-x-1.25),Math.max(1,dy-1));
       }
     }

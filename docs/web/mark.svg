@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 42"><path fill="#fff9ee" d="M1 40 20 2h2l5 17L41 2h6v38H36V24L23 40l-5-15-6 15Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+ <title>MusicGenia</title>
+ <g fill="none" stroke="#ff7248" stroke-linecap="round">
+  <path stroke-width="5.6" d="M37 45.05a22 22 0 1 1 7.5-7.15"/>
+  <path stroke-width="5.5" d="M27.75 39.9A14 14 0 1 1 39.7 29"/>
+ </g>
+ <path fill="#ff7248" d="M22 19.8a1.65 1.65 0 0 1 2.45-1.42l10.02 6.15a1.7 1.7 0 0 1 0 2.94l-10.02 6.15A1.65 1.65 0 0 1 22 32.2Z"/>
+</svg>

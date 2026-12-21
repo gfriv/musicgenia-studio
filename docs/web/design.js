@@ -25,7 +25,7 @@ const StudioSkin=(()=>{
   document.title='MusicGenia · '+currentName;
   $('designs').title='Cambiar diseño · '+currentName;
   $('designs').setAttribute('aria-label','Cambiar diseño. Mesa actual, '+currentName);
-  document.querySelector('meta[name=theme-color]').content=body.dataset.skin==='retro'?'#272c40':'#151312';
+  document.querySelector('meta[name=theme-color]').content=body.dataset.skin==='retro'?'#272c40':'#101113';
   if(st){
    clock();draw();Ritmo.clock(true);window.Spectrum?.draw();window.dispatchEvent(new Event('deckchange'))
   }
@@ -52,6 +52,10 @@ const StudioSkin=(()=>{
   };
   if(!getStore('skipIntro',false))open()
  }
- const palette=()=>body.dataset.skin==='retro'?['#6dffba','#71b9a2','#ffae51']:['#f8ff19','#d1c5ba','#f0673a'];
- return {init,clock,track,palette}
+ // Canvas colours only. Exported graphics have their own user-selected palettes.
+ const current={wave:['#ff7248','#a7afbc','#fff4e8'],tracks:['#ff7248','#fff4e8','#8cc8fa'],light:'#fff4e8',pad:'#8cc8fa'};
+ const retro={wave:['#7fffd0','#79bfae','#ffbd68'],tracks:['#7fffd0','#ffbd68','#b4bbff'],light:'#e4fff5',pad:'#b4bbff'};
+ const signals=()=>body.dataset.skin==='retro'?retro:current;
+ const palette=()=>signals().wave;
+ return {init,clock,track,palette,signals}
 })();

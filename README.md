@@ -1,8 +1,12 @@
 # MusicGenia Studio · Ritmo y Onda 98
 
+![Selector de mesa y vinilo de Brava](showcase/inicio.jpg)
+
 [**Abrir la demo web**](https://gfriv.github.io/musicgenia-studio/) · [Vídeo de 10 s con sonido](https://gfriv.github.io/musicgenia-studio/demo.mp4) · [Asistentes locales](DIRECTORES.md) · [JEPA en la web](JEPA-WEB.md) · [Plan de mejora](PLAN.md) · [Estudio de escritorio](desktop/README.md) · [Laboratorio JEPA](desktop/lab/JEPA.md) · [Créditos](docs/media/credits.md)
 
 [**Grabar desde el móvil**](https://gfriv.github.io/musicgenia-studio/mobile.html) · [Código QR](docs/web/phone.svg) · [Estudio completo](https://gfriv.github.io/musicgenia-studio/?estudio=1)
+
+<img src="showcase/movil.jpg" alt="Inicio del editor móvil" width="270"> <img src="showcase/edicion.jpg" alt="Música de un clip" width="270">
 
 Desde un teléfono, la página principal abre la versión ligera. Pulsa **Grabar vídeo** o **Elegir de la galería**. La cámara depende del selector nativo. Si el navegador integrado en una red social da problemas, abre el enlace en Safari o Chrome. **Probar con este vídeo** usa la demo Azotea Club.
 
@@ -15,19 +19,19 @@ Desde un teléfono, la página principal abre la versión ligera. Pulsa **Grabar
 
 [**¿Qué es esto?**](https://gfriv.github.io/musicgenia-studio/#que-es) abre la explicación interactiva con dos ejemplos de seis segundos, uno a partir de un MP3 y otro con vídeo. Puedes consultarla desde la bienvenida, las dos mesas de edición y el botón de ayuda de Clips.
 
+La portada contiene un vinilo interactivo. Pulsa **Escuchar el tema** para probar Brava o **Abrir mis archivos** para importar material propio. La escucha se detiene al salir de la portada y no sustituye la pista del proyecto.
+
 Al entrar, elige **Ritmo** para dar más espacio al vídeo o **Onda 98** para editar con el contador, el espectro y la estética de un reproductor de los noventa. Pulsa el logotipo de MusicGenia para cambiar de diseño sin perder la posición ni el trabajo. Si marcas **No mostrar al iniciar**, se abrirá directamente la última mesa elegida en ese navegador.
 
 | Ritmo | Onda 98 |
 |---|---|
-| ![Ritmo, edición sobre la onda de Brava](docs/web/preview-ritmo.webp) | ![Onda 98, panel metálico con espectro](docs/web/preview-onda.webp) |
+| ![Ritmo, edición sobre la onda de Brava](showcase/ritmo.jpg) | ![Onda 98, panel metálico con espectro](showcase/onda.jpg) |
 
 El analizador de Onda 98 calcula las frecuencias a partir de las pistas de la mezcla seleccionada antes del limitador final. El deslizador de la parte superior permite buscar un instante. En móvil se puede usar la barra bajo la onda. Si has activado la reducción de movimiento, el espectro se actualiza al pausar o mover la posición.
 
 ## Montaje al ritmo de una canción
 
 [**Probar Montaje**](https://gfriv.github.io/musicgenia-studio/#montaje) · [Ejemplo creado desde un MP3](https://gfriv.github.io/musicgenia-studio/clips/sonido.mp4) · [Ejemplo con vídeo](https://gfriv.github.io/musicgenia-studio/clips/montaje.mp4) · [Dos plantillas de ejemplo en ZIP](https://gfriv.github.io/musicgenia-studio/clips/plantillas.zip)
-
-![Brava en Onda 98 con cuatro escenas, casete y controles de montaje](docs/web/preview-musical.webp)
 
 1. Abre un vídeo o una canción de entre 5 y 60 segundos. En **Clips**, elige el tramo, pulsa **Montaje** y reproduce. Con un vídeo puedes combinar el metraje con animaciones. Si solo tienes una canción, prueba Casete y Ruta.
 2. Cambia entre **Suave**, **A compás** y **Rápido**. **Otra versión** genera una variación de los cortes y los estilos. Estas acciones sustituyen la secuencia completa. Usa la flecha de deshacer de la tira de escenas para recuperar la anterior. **Ver antes** compara el montaje con el diseño de una sola escena y conserva el punto de escucha.
@@ -42,7 +46,7 @@ El [motor de montaje](docs/web/arrange.js) analiza la señal, las marcas, los co
 
 [**Abrir Clips**](https://gfriv.github.io/musicgenia-studio/#clips) · [Vinilo](https://gfriv.github.io/musicgenia-studio/clips/vinilo.mp4) · [Órbita](https://gfriv.github.io/musicgenia-studio/clips/orbita.mp4) · [Tríptico](https://gfriv.github.io/musicgenia-studio/clips/triptico.mp4)
 
-![Película en el editor de clips, con una secuencia sincronizada](docs/web/preview-clips.webp)
+![Editor de Clips y sus opciones de montaje](showcase/clips.jpg)
 
 **Prueba con una canción.** Pulsa **Importar**, abre tu MP3 o WAV como música y elige **Clips**. Los ejemplos Vinilo y Órbita se generaron en la web con el archivo «Brava», sin vídeo de entrada. Las animaciones reaccionan a las frecuencias y los acentos de la mezcla. También puedes probar Relieve y Estampa. Con metraje, prueba Cartel, Tríptico, el negativo de Película y el collage a dos tintas de Eco.
 

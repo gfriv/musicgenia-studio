@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 76">
+ <defs>
+ <linearGradient id="a" x2="0" y2="1"><stop stop-color="#898c91"/><stop offset=".43" stop-color="#53596a"/><stop offset="1" stop-color="#2f333b"/></linearGradient>
+ <linearGradient id="k" x2="0" y2="1"><stop stop-color="#d4d7de"/><stop offset=".47" stop-color="#a9acb4"/><stop offset="1" stop-color="#65727e"/></linearGradient>
+ <pattern id="g" width="4" height="3" patternUnits="userSpaceOnUse"><path d="M0 0h4v3H0Z" fill="none" stroke="#121716" stroke-width=".8"/></pattern>
+ </defs>
+ <rect x="1" y="1" width="94" height="74" rx="7" fill="url(#a)" stroke="#989ca4"/>
+ <rect x="7" y="8" width="82" height="38" rx="3" fill="#091111" stroke="#80938e"/>
+ <path fill="#66ffc2" d="M12 41V29h4v12h1V20h4v21h1V14h4v27h1V20h4v21h1V26h4v15h1v-9h4v9h1v-6h4v6h1V29h4v12h1V23h4v18h1V17h4v24h1V20h4v21h1V26h4v15h1V29h4v12h1V23h4v18Z"/>
+ <path fill="#ffb059" d="M22 14h4v6h-4Zm35 3h4v3h-4ZM17 17h4v2h-4ZM27 17h4v2h-4Z"/>
+ <path d="M9 11h77v32H9Z" fill="url(#g)"/>
+ <rect x="7" y="51" width="82" height="17" rx="3" fill="#181a20"/>
+ <path fill="url(#k)" d="M9 53h17v13H9Zm42 0h17v13H51Zm19 0h17v13H70Z"/>
+ <path fill="#ffb251" d="M28 53h21v13H28Z"/>
+ <path fill="#222124" d="M36 55v9l7-4.5ZM14 56h6v7h-6Zm41 0h3v7h-3Zm5 0h3v7h-3Zm14 0v7l4-3.5Zm5 0v7l4-3.5Z"/>
+</svg>

@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)], icon=n=>'<i data-lucide="'+n+'"></i>', icons=()=>lucide.createIcons(), click=(id,fn)=>$(id).onclick=fn, txt=(id,v)=>$(id).textContent=v, esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'), clamp=(v,l,h)=>Math.max(l,Math.min(v,h)), copy=x=>JSON.parse(JSON.stringify(x));
-const titles={car:'Vértice',travel:'Extremadura',sport:'Impulso',radio:'Café Bruma',trailer:'El umbral'},genres={car:'Automoción',travel:'Turismo',sport:'Deporte',radio:'Radio',trailer:'Tráiler'}, colors=['#ff663d','#f6e764','#74d3ca'], tracks=['music','voice','fx'], labels=['Música','Voz','Efectos'], video=$('film');
+const titles={car:'Vértice',travel:'Extremadura',sport:'Impulso',radio:'Café Bruma',trailer:'El umbral'},genres={car:'Automoción',travel:'Turismo',sport:'Deporte',radio:'Radio',trailer:'Tráiler'}, tracks=['music','voice','fx'], labels=['Música','Voz','Efectos'], video=$('film');
 const getStore=(k,d)=>{try{return JSON.parse(localStorage.getItem('MG-'+k))||d}catch{return d}}, store=(k,v)=>{try{localStorage.setItem('MG-'+k,JSON.stringify(v))}catch{}};
 let library=Object.keys(titles).map(key=>({key,title:titles[key],style:key,duration:30,mode:'demo',video:key!=='radio'}));
 let redoStack=[],onDeck=false,snapping=false,draftMix={},session={}, history=[], st, data, lab, which='B', audio, players={}, active=false,busy=false,now=0,looping=false,muted=false,toastTimer,waiting=0,started=Date.now(),waited=0,lastTime=0;
@@ -99,8 +99,9 @@ function tick(){
  if(active&&audio){now=audio.currentTime;if(looping&&now>=st.end-.02)seek(st.start);if(!onDeck&&data[which].video&&Math.abs(video.currentTime-StudioWeb.time(now,st.duration,data.project.duration))>.12&&video.readyState>=2&&!video.seeking)video.currentTime=StudioWeb.time(now,st.duration,data.project.duration);updateClock()}
  requestAnimationFrame(tick)
 }
-function meter(){const c=$('meter'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#ffdcaf';for(let i=0;i<60;i++){let h=2+data[which].peaks[0][(i+Math.floor(now*16))%700]*.58;ctx.fillRect(i*6,31-h/2,4,h)}}
+function meter(){const c=$('meter'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle=StudioSkin.palette()[0];for(let i=0;i<60;i++){let h=2+data[which].peaks[0][(i+Math.floor(now*16))%700]*.58;ctx.fillRect(i*6,31-h/2,4,h)}}
 function trackNames(){
+ const colors=StudioSkin.signals().tracks;
  $('names').innerHTML='<div class="micro timeLabel">TIEMPO</div><button id="lookFilm" class="laneName" title="Ver imagen">'+icon(data.project.video?'film':'disc-3')+(data.project.video?'Imagen':'Carátula')+'</button>'+tracks.map((k,i)=>'<div class="laneName"><span class="ink" style="background:'+colors[i]+'"></span>'+labels[i]+'<span class="space"></span><button class="trackKey" data-solo="'+k+'" title="Escuchar solo '+labels[i]+'" aria-pressed="'+(st.solo===k)+'">S</button><button class="trackKey" title="Silenciar '+labels[i]+'" data-mute="'+k+'Off" aria-pressed="'+!!st[k+'Off']+'">M</button></div>').join('');
  all('[data-mute]').forEach(b=>b.onclick=()=>{const key=b.dataset.mute;edit({...st,solo:'',[key]:!st[key]},!st[key]?'Pista silenciada':'Pista activada')});
  all('[data-solo]').forEach(b=>b.onclick=()=>{const k=b.dataset.solo;edit({...st,solo:st.solo===k?'':k},st.solo===k?'Mezcla completa':'Escucha individual')});
@@ -108,19 +109,22 @@ function trackNames(){
 }
 function draw(){
  if(!st)return;let c=$('waves'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+ const {tracks:colors,light}=StudioSkin.signals();
+ all('#names .ink').forEach((el,i)=>el.style.backgroundColor=colors[i]);
  const scale=Math.max(2,window.devicePixelRatio);c.width=w*scale;c.height=h*scale;let ctx=c.getContext('2d');ctx.scale(scale,scale);
  const p=data[which].peaks,H=h/3,d=st.duration;let ruler='',unit=d/Math.min(10,Math.max(3,Math.floor(w/85)));
  unit=[.5,1,2,2.5,3,5,10,15,20,30].find(t=>t>=unit)||30;
  for(let t=0;t<d-.1;t+=unit){let x=w*t/d;if(x>w-27)break;ruler+='<span style="left:'+x+'px">'+format(t).slice(0,t%1?7:5)+'</span>'}
  $('ruler').innerHTML=ruler;
  p.forEach((v,i)=>{
-  let y=H*(i+.5);ctx.fillStyle=colors[i]+'1d';ctx.beginPath();ctx.roundRect(0,i*H+1,w,H-2,2);ctx.fill();ctx.fillStyle=colors[i]+'55';ctx.fillRect(0,y,w,.6);
+  let y=H*(i+.5);ctx.fillStyle=colors[i]+'1d';ctx.beginPath();ctx.roundRect(0,i*H+1,w,H-2,2);ctx.fill();ctx.fillStyle=colors[i]+'70';ctx.fillRect(0,y,w,.6);
   ctx.fillStyle=colors[i];
   for(let x=0;x<w;x+=1.95){let j=Math.floor(x/w*v.length),q=v[j];if(q<1)continue;let a=Math.max(1,q*.0042*H);ctx.fillRect(x,y-a,1.45,2*a)}
  });
- for(const [a,b,g] of data[which].state.automation||[]){ctx.fillStyle=g>0?'#ca4722':'#203dc4';ctx.fillRect(a/d*w,2,(b-a)/d*w,2)}
- for(const e of lab?.report?.emphasis||[]){ctx.fillStyle='#e44713';ctx.fillRect(e/d*w,0,2,9)}
- ctx.fillStyle='#15244229';for(const t of data[which].shots){if(t<=0)continue;ctx.fillRect(t/d*w,1,1,h-2)}
+ for(const [a,b,g] of data[which].state.automation||[]){ctx.fillStyle=g>0?colors[0]:colors[2];ctx.fillRect(a/d*w,2,(b-a)/d*w,2)}
+ const at=t=>Math.round(t/d*w*scale)/scale;
+ ctx.fillStyle=light+'85';for(const t of data[which].shots){if(t<=0)continue;ctx.fillRect(at(t),1,1,h-2)}
+ for(const e of lab?.report?.emphasis||[]){ctx.fillStyle=colors[1];ctx.fillRect(at(e),0,2,9)}
  strip();region();updateClock()
 }
 function region(){

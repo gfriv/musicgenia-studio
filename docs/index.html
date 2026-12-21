@@ -11,17 +11,17 @@
  })()
 </script>
 <title>MusicGenia · Ritmo</title><meta name="theme-color" content="#151312">
-<link rel="icon" href="web/mark.svg"><link rel="stylesheet" href="web/style.css?v=7.0">
+<link rel="icon" href="web/mark.svg?v=10"><link rel="stylesheet" href="web/style.css?v=7.0">
 <link rel="stylesheet" href="web/ritmo.css?v=7.0">
 <link rel="stylesheet" href="web/edition.css?v=7.0">
 <link rel="stylesheet" href="web/autosync.css?v=7.0">
-<link rel="stylesheet" href="web/subtitles.css?v=7.0">
-<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=7.0"></script><script defer src="web/browser.js?v=7.0"></script><script defer src="web/video.js?v=9.0"></script><script defer src="web/fflate.js"></script><script defer src="web/jepa-ui.js?v=7.0"></script><script defer src="web/app.js?v=7.0"></script><script defer src="web/console.js?v=7.0"></script><script defer src="web/directors.js?v=7.0"></script><script defer src="web/project-file.js?v=7.0"></script>
+<link rel="stylesheet" href="web/subtitles.css?v=10">
+<script defer src="web/lucide.js"></script><script defer src="web/score.js?v=7.0"></script><script defer src="web/browser.js?v=7.0"></script><script defer src="web/video.js?v=9.0"></script><script defer src="web/fflate.js"></script><script defer src="web/jepa-ui.js?v=7.0"></script><script defer src="web/app.js?v=10"></script><script defer src="web/console.js?v=7.0"></script><script defer src="web/directors.js?v=10"></script><script defer src="web/project-file.js?v=7.0"></script>
 <script defer src="web/autosync.js?v=7.0"></script>
 <script defer src="web/subtitles.js?v=7.0"></script>
 <link rel="stylesheet" href="web/onda.css?v=7.0">
-<script defer src="web/design.js?v=7.0"></script>
-<script defer src="web/spectrum.js?v=7.0"></script>
+<script defer src="web/design.js?v=10"></script>
+<script defer src="web/spectrum.js?v=10"></script>
 <link rel="stylesheet" href="web/clips.css?v=7.0">
 <script defer src="web/highlights.js?v=7.0"></script>
 <script defer src="web/pressing.js?v=7.0"></script>
@@ -31,13 +31,16 @@
 <script defer src="web/looks.js?v=7.0"></script>
 <script defer src="web/clip-art.js?v=7.0"></script>
 <script defer src="web/sequence.js?v=7.0"></script>
-<script defer src="web/clips.js?v=8.0"></script>
+<script defer src="web/clips.js?v=10"></script>
 <link rel="stylesheet" href="web/about.css?v=9.0">
 <script defer src="web/about.js?v=9.0"></script>
-<script defer src="web/ritmo.js?v=8.0"></script></head>
+<script defer src="web/ritmo.js?v=10"></script><link rel="stylesheet" href="web/identity.css?v=10">
+<link rel="stylesheet" href="web/cover.css?v=10">
+<link rel="stylesheet" href="web/clips-face.css?v=10">
+<script defer src="web/entry.js?v=10"></script></head>
 <body data-mode="seq">
 <header>
- <button id="designs" class="brand" title="Cambiar diseño o ver la bienvenida" aria-label="Cambiar diseño"><img alt="" src="web/mark.svg"><span>MusicGenia</span><i data-lucide="palette"></i></button>
+ <button id="designs" class="brand" title="Cambiar diseño o ver la bienvenida" aria-label="Cambiar diseño"><img alt="" src="web/mark.svg?v=10"><span>MusicGenia</span><i data-lucide="chevrons-up-down"></i></button>
  <nav><button id="shelf" aria-label="Proyectos" aria-expanded="false" aria-controls="library"><span id="projectName">Azotea Club</span><small id="count">05</small><i data-lucide="chevron-down"></i></button>
  <div id="library" hidden>
  <div id="libraryTools"><button id="openProject"><i data-lucide="folder-open"></i>Abrir .ritmo</button><button id="saveProject"><i data-lucide="save"></i>Guardar</button></div>
@@ -272,25 +275,52 @@
  <div id="clipJob" hidden><div><h2 id="clipMessage">Creando vídeo</h2><progress id="clipProgress" max="1" value="0"></progress><p>Mantén esta pestaña abierta.</p><button id="abortClip">Cancelar</button></div></div>
 </dialog>
 <div id="toast" role="status" hidden></div><dialog id="intro" aria-labelledby="welcomeTitle" aria-describedby="welcomeText">
- <div class="helloLogo"><img src="web/mark.svg" alt="">MusicGenia <button id="introAbout" aria-haspopup="dialog" aria-controls="about" aria-expanded="false">¿Qué es esto?</button><button id="welcomeClose" title="Continuar con el diseño actual" aria-label="Cerrar"><i data-lucide="x"></i></button></div>
- <h1 id="welcomeTitle">Elige tu mesa de edición</h1>
- <p id="welcomeText" class="helloCopy">Prueba el ejemplo o abre tus archivos. En Clips, elige Montaje para combinar escenas al ritmo de la música. También puedes crear un vídeo con una canción sin imágenes.</p>
- <div id="skinCards">
-  <button data-choose="current" aria-label="Entrar en Ritmo">
-   <img alt="Vista previa del editor Ritmo" src="web/preview-ritmo.webp">
-   <span><b>Ritmo</b><em>Actual</em><i data-lucide="arrow-up-right"></i></span>
-   <small>El vídeo y la onda en primer plano.</small>
+ <div class="recordJacket">
+  <div class="helloLogo"><img src="web/mark.svg?v=10" alt="">MusicGenia</div>
+  <div class="press" aria-hidden="true">
+   <div class="wax">
+    <div class="rings"></div>
+    <div class="sticker">
+     <i></i><b>BRAVA</b><span>MusicGenia</span>
+     <small>MG-01 &nbsp; / &nbsp; 120 BPM</small>
+    </div>
+    <div class="spindle"></div>
+   </div>
+  </div>
+  <button id="previewSong" type="button" aria-label="Escuchar Brava" aria-pressed="false">
+   <div class="cuePlay"><i data-lucide="play"></i></div>
+   <div class="cueText"><b>Brava</b><small>Escuchar el tema</small></div>
+   <div class="cueBars" aria-hidden="true"></div>
   </button>
-  <button data-choose="retro" aria-label="Entrar en Onda 98">
-   <img alt="Vista previa del editor Onda 98" src="web/preview-onda.webp">
-   <span><b>Onda 98</b><em>Retro</em><i data-lucide="arrow-up-right"></i></span>
-   <small>Botones metálicos y espectro en vivo.</small>
-  </button>
+  <audio id="themeSong" preload="none" src="media/brava.mp3"></audio>
  </div>
- <div class="helloBottom"><label><input id="skipIntro" type="checkbox">No mostrar al iniciar</label><button type="button" class="phoneLink" aria-haspopup="dialog"><i data-lucide="smartphone"></i>Probar en el móvil</button></div>
-</dialog><dialog id="about" aria-labelledby="aboutTitle" aria-describedby="aboutIntro">
+ <div class="introBody">
+  <div class="introTools">
+   <button id="introAbout" aria-haspopup="dialog" aria-controls="about" aria-expanded="false"><i data-lucide="circle-help"></i>¿Qué es esto?</button>
+   <button id="welcomeClose" title="Continuar con el diseño actual" aria-label="Cerrar"><i data-lucide="x"></i></button>
+  </div>
+  <h1 id="welcomeTitle">Elige tu mesa</h1>
+  <p id="welcomeText" class="helloCopy">Dos diseños para el mismo montaje. Puedes cambiar de uno a otro desde el logo.</p>
+  <div id="skinCards">
+   <button data-choose="current" aria-label="Entrar en Ritmo">
+    <img alt="" src="web/ritmo-face.svg">
+    <div><b>Ritmo</b><small>Vídeo y onda de audio en primer plano.</small></div>
+    <i data-lucide="arrow-up-right"></i>
+   </button>
+   <button data-choose="retro" aria-label="Entrar en Onda 98">
+    <img alt="" src="web/onda-face.svg">
+    <div><b>Onda 98</b><small>Controles retro y espectro en vivo.</small></div>
+    <i data-lucide="arrow-up-right"></i>
+   </button>
+  </div>
+  <div class="entryActions"><button id="introImport"><i data-lucide="folder-plus"></i>Abrir mis archivos</button>
+   <button type="button" class="phoneLink" aria-haspopup="dialog"><i data-lucide="smartphone"></i>Probar en el móvil</button></div>
+  <div class="helloBottom"><label><input id="skipIntro" type="checkbox">No mostrar al iniciar</label></div>
+ </div>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle" aria-describedby="aboutIntro">
  <div class="aboutTop">
-  <div class="aboutMark"><img src="web/mark.svg" alt="">MusicGenia <span>Studio</span></div>
+  <div class="aboutMark"><img src="web/mark.svg?v=10" alt="">MusicGenia <span>Studio</span></div>
   <button id="closeAbout" autofocus aria-label="Cerrar explicación" title="Cerrar · Esc"><i data-lucide="x"></i></button>
  </div>
  <div class="aboutBody">

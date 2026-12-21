@@ -224,16 +224,17 @@
     box.innerHTML = `
       <style>
       #directorModels{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;
-        background:#151b2a;color:#ecf0ff;padding:9px 10px;border-radius:7px;line-height:1.35;font-size:.81rem}
+        --director-accent:#ff7248;background:#191a1d;color:#fff4e8;padding:9px 10px;border-radius:7px;line-height:1.35;font-size:.81rem}
+      body[data-skin=retro] #directorModels{--director-accent:#7fffd0}
       #directorModels [hidden]{display:none}
-      #directorModels select,#directorModels button{border:1px solid #576886;border-radius:5px;
-        padding:6px 7px;font:inherit;min-width:0;cursor:pointer;background:#202b42;color:#fff}
-      #directorModels button{font-weight:600;background:#335be7;border-color:#587aff}
-      #directorModels [data-stop]{background:#263753;border-color:#617598}
-      #directorModels [data-status],#directorModels [data-info]{grid-column:1/-1;color:#c6d3ee;font-size:.78rem}
-      #directorModels [data-phase=error]{color:#ffcbab}
-      #directorModels a{color:#bed9ff;text-decoration:underline}
-      #directorModels :focus-visible{outline:2px solid #e6efff;outline-offset:2px}
+      #directorModels select,#directorModels button{border:1px solid #69717e;border-radius:5px;
+        padding:6px 7px;font:inherit;min-width:0;cursor:pointer;background:#101113;color:#fff4e8}
+      #directorModels button{font-weight:600;background:var(--director-accent);color:#101113;border-color:var(--director-accent)}
+      #directorModels [data-stop]{background:#272a2f;color:#fff4e8;border-color:#69717e}
+      #directorModels [data-status],#directorModels [data-info]{grid-column:1/-1;color:#bec5cf;font-size:.78rem}
+      #directorModels [data-phase=error]{color:#ffbc9f}
+      #directorModels a{color:var(--director-accent);text-decoration:underline}
+      #directorModels :focus-visible{outline:2px solid #fff4e8;outline-offset:2px}
       #directorModels [data-start]{grid-column:1/-1}
       </style>
       <select aria-label="Intérprete de órdenes">

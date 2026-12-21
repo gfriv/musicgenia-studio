@@ -1,0 +1,567 @@
+/* Finish for the Clips editor. Keep the dialog's visibility and panel state
+   rules in clips.css / sequence.css. All surfaces here are local to #clips. */
+#clips {
+  --base: #101113;
+  --panel: #191a1d;
+  --field: #121316;
+  --hair: #303136;
+  --high-edge: #494b51;
+  --fg: #f5f3ed;
+  --faint: #b7b7ba;
+  --hi: #ff7248;
+  --tint: #ff724815;
+  --key: #232428;
+  --hover: #2e3035;
+  --key-shadow: inset 0 1px #ffffff05;
+  --radius: 7px;
+  --edge: clamp(14px,1.35vw,25px);
+  --col: clamp(268px,24.5vw,392px);
+  --mono: Mono,ui-monospace,monospace;
+  --ui: DM,Arial,sans-serif;
+  --head: var(--ui);
+  --space: clamp(12px,1.85vh,21px);
+  color-scheme: dark;
+  color: var(--fg);
+  background: var(--base);
+  font: 500 14px/1.36 var(--ui);
+  accent-color: var(--hi);
+  overscroll-behavior: contain;
+}
+#clips h1 {font: 680 21px/1.15 var(--head);letter-spacing: -.035em}
+#clips h2, #clips #clipOptions #mixInspector .clipHeading h2 {
+  font: 650 15px/1.25 var(--head);
+  letter-spacing: -.015em;
+}
+#clips :is(output,time,#cutCount,#clipTotal,#sceneNumber) {
+  font: 400 12px/1.22 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+#clips button {font: 620 13px/1.2 var(--ui);border-radius: var(--radius)}
+#clips button:disabled, #clips label:has(input:disabled) {opacity: .45}
+#clips button:active {transform: none}
+#clips :is(button,input,select,canvas):focus-visible {
+  outline: 2px solid var(--hi);
+  outline-offset: 3px;
+}
+#clips .clipTop, #clips #clipTransport,
+#clips #clipTabs, #clips .clipPanel {background: var(--panel)}
+#clips .clipPanel, #clips :is(#clipTemplate,#clipBundle)>div {
+  scrollbar-color: var(--high-edge) transparent;
+  scrollbar-width: thin;
+  scroll-padding: 12px;
+}
+#clips .clipPanel {padding-block: var(--space)}
+#clips .clipTop {gap: 13px}
+#clips .clipActions {gap: 8px;flex-shrink: 0}
+#clips #clipProject {
+  font: 500 13px/1.55 var(--ui);
+  padding-left: 15px;
+}
+#clips #clipAbout {color: var(--faint);gap: 6px}
+#clips #clipAbout, #clips #clearClip, #clips #styleFile {
+  font-weight: 550;
+  font-size: 12px;
+  min-height: 26px;
+  padding: 3px 5px;
+}
+#clips :is(#leaveClips,#coverPNG,#packClips,#clipLoop,#newTake,#abortClip,
+           #readTemplate,#undoTemplate,#templateClose,#closeBundle),
+#clips :is(#sceneTime,#pieceTools,#railHeader,#clipOffset) button {
+  border: 1px solid var(--hair);
+  background: var(--key);
+  color: var(--fg);
+  box-shadow: var(--key-shadow);
+  border-radius: var(--radius);
+  text-shadow: none;
+}
+#clips :is(#clipLoop,#leaveClips,#templateClose,#closeBundle) {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+#clips :is(#saveClip,#clipPlay,#runBundle), #clips #clipTemplate #saveTemplate {
+  background: var(--hi);
+  color: #101113;
+  border: 0;
+  font-weight: 700;
+  box-shadow: none;
+}
+#clips #saveClip {height: 39px;padding-inline: 16px}
+#clips #clipLoop[aria-pressed=true] {
+  border-color: var(--hi);
+  color: var(--hi);
+  background: var(--tint);
+}
+
+/* The preview has no texture over the artwork or alignment guides in it. */
+#clips #clipStage {
+  background: radial-gradient(ellipse at 50% 45%,#202126,transparent 76%),var(--base);
+}
+#clips #clipDisplay {inset: clamp(12px,2.1vh,28px)}
+#clips #clipDisplay:focus-visible {outline-offset: 0}
+#clips #clipCanvas {filter: drop-shadow(0 5px 12px #0005)}
+#clips #compareCut {
+  min-height: 33px;
+  color: var(--fg);
+  background: #101113e8;
+  border-color: #ffffff34;
+  border-radius: var(--radius);
+}
+#clips #compareCut[aria-pressed=true] {border-color: transparent}
+#clips #clipNotice {
+  text-align: center;
+  font-size: 13px;
+  background: #101113f5;
+  border-color: var(--high-edge);
+  border-radius: var(--radius);
+  padding: 9px 14px;
+}
+
+/* Selector groups and the design library. */
+#clips :is(#storySwitch,#directorTabs,.clipChoice) {
+  border-radius: calc(var(--radius) + 2px);
+  border: 1px solid var(--hair);
+  background: var(--field);
+  box-shadow: none;
+  gap: 3px;
+  padding: 3px;
+}
+#clips :is(#storySwitch,#directorTabs) {margin: 0 0 var(--space)}
+#clips :is(#storySwitch,#directorTabs,.clipChoice) button {
+  padding: 8px 4px;
+  min-height: 32px;
+  border-radius: var(--radius);
+  font: 620 13px/1.15 var(--ui);
+  color: var(--faint);
+}
+#clips #storySwitch #autoCut:not([aria-pressed=true]) {color: var(--faint)}
+#clips :is(#storySwitch,#directorTabs,.clipChoice) button[aria-pressed=true],
+#clips #storySwitch #autoCut[aria-pressed=true] {
+  background: var(--hi);
+  color: #101113;
+  font-weight: 680;
+}
+#clips :is(#clipArt,#clipOptions) .clipHeading {margin: 0 0 9px}
+#clips #clipArt .clipHeading:not(:nth-child(2)) {margin-top: var(--space)}
+#clips #clipScenes {grid-template-columns: repeat(4,minmax(0,1fr));gap: 11px 9px}
+#clips #clipScenes:has(>[data-scene]:nth-child(6):last-child) {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+#clips #clipScenes [data-scene] {
+  gap: 6px;
+  min-width: 0;
+  align-items: stretch;
+  color: var(--faint);
+  font: 570 12px/1.2 var(--ui);
+}
+#clips #clipScenes [data-scene] canvas {
+  border-radius: var(--radius);
+  aspect-ratio: 1.24;
+  max-height: clamp(45px,8.5vh,86px);
+  box-shadow: 0 0 0 1px var(--hair);
+}
+#clips #clipScenes [data-scene][aria-pressed=true] {
+  color: var(--hi);
+  font-weight: 660;
+}
+#clips #clipScenes [data-scene][aria-pressed=true] canvas {outline-offset: 0}
+#clips #clipScenes [data-scene][aria-pressed=true]::after {
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 0 2px #101113bd;
+}
+#clips #clipColors {gap: 6px}
+#clips [data-swatch] {padding: 3px;max-width: 38px;border-width: 2px}
+#clips [data-swatch][aria-pressed=true] {border-color: var(--fg)}
+#clips [data-swatch] i {box-shadow: inset 0 0 0 1px #ffffff26}
+#clips #clipAspects button, #clips #clipLengths [data-length]:not(:last-child) {
+  font: 500 12px/1.15 var(--mono);
+}
+#clips #clipLengths {flex-wrap: wrap}
+#clips #clipLengths button {flex-basis: 36px}
+
+/* Inspector. Keep numeric fields stable as cue points change. */
+#clips #mixInspector .clipHeading {gap: 6px}
+#clips #newTake {font-size: 12px;min-height: 31px;gap: 6px;padding: 6px 9px}
+#clips .takeNote {font-size: 12px;line-height: 1.45;margin: 9px 0}
+#clips #sceneInfo {
+  margin: var(--space) 0 0;
+  gap: 12px;
+  padding-top: var(--space);
+}
+#clips #sceneNumber {
+  font: 500 18px/1 var(--mono);
+  color: var(--hi);
+  background: var(--tint);
+  border-radius: var(--radius);
+  padding: 10px 8px;
+}
+#clips #sceneName {font: 650 14px/1.3 var(--ui)}
+#clips #sceneReason {font: 500 12px/1.4 var(--ui);margin-top: 3px}
+#clips :is(#clipOffset,#sceneTime,#transitionPicker,#pieceTools) {
+  gap: 8px;
+  margin: var(--space) 0;
+}
+#clips :is(#clipOffset,#sceneTime) button {
+  width: 34px;
+  min-height: 32px;
+  padding: 4px;
+}
+#clips :is(#clipStart,#sceneAt,#clipLen) {color: var(--hi);font-size: 13px}
+#clips :is(#clipStart,#sceneAt) {min-width: 8ch}
+#clips label, #clips #sceneTime span, #clips #clipOffset span {
+  font: 520 13px/1.4 var(--ui);
+  color: var(--faint);
+}
+#clips #transitionPicker select, #clips input:not([type=checkbox],[type=range]) {
+  padding: 9px 10px;
+  min-height: 36px;
+  color: var(--fg);
+  font: 500 14px/1.25 var(--ui);
+  background-color: var(--field);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius);
+}
+#clips #transitionPicker select {cursor: pointer}
+#clips input::placeholder {color: #a4a5ab}
+#clips .clipSlide, #clips .clipCheck {gap: 10px;margin-top: var(--space)}
+#clips .clipCheck {color: var(--fg);min-height: 20px}
+#clips input[type=checkbox] {width: 16px;height: 16px;flex-shrink: 0}
+#clips input[type=range] {
+  height: 24px;
+  background: linear-gradient(var(--high-edge),var(--high-edge)) center/100% 4px no-repeat;
+  margin: 0;
+}
+#clips input[type=range]::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  background: var(--hi);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+#clips input[type=range]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  background: var(--hi);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+#clips #clipMoments .clipNote {font: 620 13px/1.35 var(--ui);margin: 10px 0 6px;color: var(--fg)}
+#clips [data-moment] {
+  padding: 9px;
+  margin-bottom: 3px;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+#clips [data-moment] strong {font: 620 13px/1.25 var(--ui)}
+#clips [data-moment] b {color: var(--faint);font: 400 12px/1.2 var(--mono)}
+#clips [data-moment][aria-pressed=true] {background: var(--tint);color: var(--fg)}
+#clips [data-moment][aria-pressed=true] :is(time,b) {color: var(--hi)}
+
+/* Cut rail. Preserve the JS-controlled percentages and the grab target. */
+#clips #cutRail {background: var(--panel);gap: 16px;min-width: 0}
+#clips #railHeader {flex-basis: 94px;gap: 5px;align-items: flex-start}
+#clips #cutCount {font: 500 13px/1.2 var(--mono);letter-spacing: -.025em}
+#clips #railHeader button {padding: 5px 12px;min-height: 29px}
+#clips #railHost {background: var(--base);border-radius: var(--radius)}
+#clips [data-piece] {
+  container-type: inline-size;
+  background: var(--base);
+  border-color: var(--panel);
+  border-radius: var(--radius);
+}
+#clips [data-piece][aria-pressed=true] {border-color: var(--hi)}
+#clips [data-piece] canvas {opacity: .84}
+#clips [data-piece]>span, #clips [data-piece]:hover>span {
+  background: linear-gradient(18deg,#070709f5,#08080988 50%,transparent);
+  padding: 6px 10px;
+  font: 600 12px/1.2 var(--ui);
+  overflow: hidden;
+}
+#clips [data-piece] b {
+  font-weight: 650;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#clips [data-piece] time {font: 400 11px/1.2 var(--mono);color: #e2e2e5}
+#clips [data-piece]:focus-visible {outline-color: white;outline-offset: -4px}
+@container (width < 88px) {
+  #clips [data-piece]>span, #clips [data-piece]:hover>span {padding-inline: 5px}
+  #clips [data-piece] time {display: none}
+}
+@container (width < 40px) {
+  #clips [data-piece]>span {display: none}
+}
+#clips .cutGrip::after {
+  background: var(--key);
+  border: 1px solid #e8e8ecb3;
+  box-shadow: 0 1px 5px #0008;
+}
+#clips .cutGrip:active::after {background: var(--hi);border-color: var(--base)}
+#clips #railHead {box-shadow: 0 0 4px #0009}
+#clips #clipTime {
+  font: 500 17px/1.1 var(--mono);
+  color: var(--fg);
+  width: auto;
+  min-width: 5ch;
+}
+#clips #clipTotal {font-size: 12px}
+#clips #clipButtons {gap: 14px;white-space: nowrap}
+#clips #clipPlay {width: 46px;height: 46px;border-radius: 50%;flex-shrink: 0}
+#clips #clipStrip {min-width: 0}
+#clips #clipTip {font: 500 12px/1.25 var(--ui)}
+
+/* Local template, package and render sheets. */
+#clips :is(#clipTemplate,#clipBundle,#clipJob) {
+  background: #050608bd;
+  backdrop-filter: blur(5px);
+}
+#clips :is(#clipTemplate,#clipBundle,#clipJob)>div {
+  padding: 20px 22px;
+  background: var(--panel);
+  border: 1px solid var(--high-edge);
+  border-radius: calc(var(--radius) + 5px);
+  box-shadow: 0 16px 70px #0008;
+  max-height: 94dvh;
+  overflow-y: auto;
+}
+#clips :is(#clipTemplate,#clipBundle,#clipJob) h2 {font-size: 18px}
+#clips :is(#clipTemplate,#clipBundle,#clipJob) p {font: 480 13px/1.48 var(--ui)}
+#clips #bundleFormats label {border-radius: var(--radius);border-color: transparent}
+#clips #bundleFormats label:has(input:checked) {background: var(--tint)}
+#clips #bundleFormats label+label {margin-top: 4px}
+#clips #bundleFormats small {font: 400 12px/1.3 var(--mono)}
+#clips #clipJob progress {display: block;margin: 20px 0 12px}
+
+/* Graphite faceplate. Raised keys and recessed readouts share the same
+   geometry as the flat skin so changing skin doesn't move the controls. */
+body[data-skin=retro] #clips {
+  --base: #101316;
+  --panel: #222629;
+  --field: #121719;
+  --fg: #f0f3f1;
+  --faint: #bcc4c4;
+  --hair: #3e4448;
+  --high-edge: #5d686c;
+  --hi: #7fffd0;
+  --tint: #7fffd014;
+  --radius: 3px;
+  --head: Oxanium,DM,sans-serif;
+  --metal: repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 3px),
+           linear-gradient(175deg,#383e41,#23282b 55%,#202426);
+  --key: linear-gradient(#42494c,#303639);
+  --hover: linear-gradient(#50575b,#3e4548);
+  --key-shadow: inset 0 1px #ffffff30,inset 0 -2px #0005,0 1px 2px #0005;
+  --well: inset 0 1px 4px #000a,0 1px #ffffff14;
+}
+body[data-skin=retro] #clips :is(.clipTop,#clipTransport,#cutRail,#clipTabs) {
+  background: var(--metal);
+  box-shadow: inset 0 1px #ffffff14;
+}
+body[data-skin=retro] #clips #clipStage {
+  background: radial-gradient(ellipse at center,#1c2627,transparent 80%),#0e1113;
+  box-shadow: inset 0 0 26px #0008;
+}
+body[data-skin=retro] #clips :is(#storySwitch,#directorTabs,.clipChoice,#railHost),
+body[data-skin=retro] #clips :is(#transition,#clipTitle,#clipLine,#sceneNumber) {
+  background: var(--field);
+  box-shadow: var(--well);
+  border-radius: var(--radius);
+}
+body[data-skin=retro] #clips :is(#storySwitch,#directorTabs,.clipChoice) button,
+body[data-skin=retro] #clips :is(#leaveClips,#coverPNG,#packClips,#clipLoop) {
+  color: var(--fg);
+  font-family: var(--ui);
+  font-weight: 610;
+  background: var(--key);
+  border-radius: var(--radius);
+  box-shadow: var(--key-shadow);
+  text-shadow: 0 1px #0008;
+}
+body[data-skin=retro] #clips :is(#storySwitch,#directorTabs,#paceTools,#clipLengths,#typeFaces,#clipAspects) button[aria-pressed=true],
+body[data-skin=retro] #clips #storySwitch #autoCut[aria-pressed=true],
+body[data-skin=retro] #clips #clipLoop[aria-pressed=true] {
+  background: #10251f;
+  color: var(--hi);
+  box-shadow: var(--well);
+  text-shadow: 0 0 8px #7fffd037;
+}
+body[data-skin=retro] #clips :is(#saveClip,#clipPlay,#runBundle),
+body[data-skin=retro] #clips #clipTemplate #saveTemplate {
+  background: linear-gradient(#a0ffdd,#7fffd0 55%,#61dbb5);
+  border-radius: var(--radius);
+  box-shadow: var(--key-shadow);
+  color: #0c201a;
+}
+body[data-skin=retro] #clips :is(#clipTime,#sceneNumber,#cutCount) {
+  font-family: var(--mono);
+  color: var(--hi);
+  text-shadow: 0 0 9px #7fffd02e;
+}
+body[data-skin=retro] #clips #clipButtons>div {
+  background: var(--field);
+  box-shadow: var(--well);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}
+
+/* Fit the editor to the available work surface. */
+@media (min-width:921px) {
+  #clips {grid-template-rows: clamp(58px,7.8vh,74px) minmax(0,1fr) clamp(78px,11vh,106px)}
+  #clips.directorOn {
+    grid-template-rows: clamp(58px,7.8vh,74px) minmax(0,1fr) clamp(76px,10.8vh,104px) clamp(74px,10.35vh,98px);
+  }
+  #clips:not(.directorOn) #clipType {
+    border-top: 1px solid var(--hair);
+    padding-top: var(--space);
+    margin-top: var(--space);
+  }
+}
+@media (min-width:921px) and (max-width:1120px) {
+  #clips {--col: 247px;--edge: 12px}
+  #clips #clipScenes {column-gap: 6px}
+  #clips #clipScenes [data-scene] {font-size: 11px}
+  #clips :is(#storySwitch,#directorTabs,.clipChoice) button {font-size: 12px;padding-inline: 3px}
+  #clips #clipOptions #mixInspector .clipHeading h2 {font-size: 14px}
+  #clips #newTake {font-size: 11px;padding-inline: 6px}
+  #clips #clipOptions [data-moment] {padding-inline: 4px;gap: 6px}
+  #clips #clipAbout {padding: 4px}
+}
+@media (min-width:921px) and (max-height:815px) {
+  #clips {--space: 11px}
+  #clips .clipPanel, #clips.directorOn #clipArt {padding-block: 12px}
+  #clips #clipScenes {row-gap: 8px}
+  #clips #clipScenes [data-scene] {gap: 4px}
+  #clips #clipScenes [data-scene] canvas {max-height: 7.5vh}
+  #clips #clipArt .clipHeading, #clips #clipOptions .clipHeading {margin-bottom: 7px}
+  #clips [data-swatch] {max-width: 33px}
+  #clips .takeNote {margin-block: 7px}
+  #clips [data-moment] {padding-block: 6px}
+  #clips :is(#clipOffset,#sceneTime,#transitionPicker,#pieceTools) {margin-block: 9px}
+  #clips input:not([type=checkbox],[type=range]) {padding-block: 7px}
+  #clips #clipType .clipHeading {margin-top: 0}
+  #clips #clipType :is(.clipCheck,.clipSlide) {margin-top: 8px}
+  #clips :is(#storySwitch,#directorTabs,.clipChoice) button {padding-block: 6px;min-height: 30px}
+  #clips #clipWave {height: 36px}
+}
+@media (max-width:920px) {
+  #clips {--space: 12px;--edge: 14px}
+  #clips .clipTop, #clips #clipTransport {gap: 10px}
+  #clips .clipActions {gap: 7px}
+  #clips :is(#leaveClips,#coverPNG,#packClips,#clipLoop) {width: 36px;height: 36px;padding: 0}
+  #clips #saveClip {height: 36px;padding-inline: 12px}
+  #clips #clipDisplay {inset: 8px}
+  #clips .clipPanel {padding-block: 12px max(21px,env(safe-area-inset-bottom))}
+  #clips #clipTabs {padding-inline: var(--edge);gap: 4px}
+  #clips #clipTabs button {
+    font: 610 13px/1.2 var(--ui);
+    color: var(--faint);
+    padding: 0 2px;
+    height: 100%;
+    min-width: 0;
+    border-radius: 0;
+  }
+  #clips #clipTabs button[aria-pressed=true] {color: var(--hi);box-shadow: inset 0 -2px var(--hi)}
+  #clips #clipTabs button:focus-visible {outline-offset: -3px}
+  #clips #clipScenes {gap: 9px 8px}
+  #clips #clipScenes [data-scene] canvas {aspect-ratio: 1.52;max-height: 64px}
+  #clips #clipScenes [data-scene] {gap: 4px}
+  #clips #clipColors {justify-content: flex-start;gap: 10px}
+  #clips #clipColors [data-swatch] {max-width: 37px}
+  #clips #clipOptions #clipType {margin: 0}
+  #clips #transitionPicker select, #clips input:not([type=checkbox],[type=range]) {
+    font-size: 16px;
+    min-height: 40px;
+  }
+  #clips #cutRail {padding: 6px 10px;gap: 8px}
+  #clips #railHeader {flex-basis: 65px;gap: 3px;align-items: center}
+  #clips #railHeader button {padding: 5px 7px;min-height: 28px}
+  #clips #cutCount {font-size: 11px;letter-spacing: -.05em}
+  #clips [data-piece]>span, #clips [data-piece]:hover>span {font-size: 11px;padding: 5px}
+  #clips #clipButtons {gap: 9px}
+  #clips #clipPlay, #clips.directorOn #clipPlay {width: 37px;height: 37px}
+  #clips #clipTime {font-size: 14px}
+  #clips #clipWave {height: 34px}
+  body[data-skin=retro] #clips #clipButtons>div {padding: 7px}
+}
+/* A side inspector at tablet widths gives the preview its full height and
+   keeps the rail directly above the transport. */
+@media (min-width:620px) and (max-width:920px) and (min-height:531px) {
+  #clips, #clips.directorOn {
+    grid-template-columns: minmax(0,1fr) clamp(300px,47vw,388px);
+    grid-template-areas: 'top top' 'stage tabs' 'stage opt' 'transport transport';
+    grid-template-rows: 54px 43px minmax(0,1fr) 62px;
+  }
+  #clips.directorOn {
+    grid-template-areas: 'top top' 'stage tabs' 'stage opt' 'rail rail' 'transport transport';
+    grid-template-rows: 54px 43px minmax(0,1fr) 67px 62px;
+  }
+  #clips #clipTabs, #clips .clipPanel {border-left: 1px solid var(--hair)}
+  #clips #clipTabs {border-top: 0}
+  #clips #clipTotal {display: inline}
+  #clips #clipScenes [data-scene] canvas {max-height: 52px}
+  #clips #clipColors [data-swatch] {max-width: 34px}
+  #clips #clipArt .clipHeading, #clips #clipOptions .clipHeading {margin-bottom: 7px}
+  #clips #clipArt :is(.clipSlide,.clipCheck) {margin-top: 8px}
+  #clips #clipArt #storySwitch {margin-bottom: 8px}
+  #clips #clipArt .clipHeading:not(:nth-child(2)) {margin-top: 8px}
+  #clips #clipArt {padding-block: 10px}
+  #clips #clipArt :is(#storySwitch,.clipChoice) button {min-height: 30px;padding-block: 6px}
+}
+@media (max-width:619px) and (min-height:531px) {
+  #clips {grid-template-rows: 54px minmax(0,1.22fr) 57px 43px minmax(0,1fr)}
+  #clips.directorOn {grid-template-rows: 54px minmax(0,1.1fr) 62px 52px 43px minmax(0,1fr)}
+  #clips #clipProject {display: none}
+  #clips .clipTop {gap: 7px}
+  #clips .clipActions {gap: 6px}
+  #clips #clipAbout {padding-inline: 3px}
+  #clips #clipArt .clipHeading, #clips #clipOptions .clipHeading {margin-bottom: 7px}
+  #clips #clipColors {justify-content: space-between}
+  #clips #clipType .clipSlide, #clips #clipType .clipCheck {margin-top: 10px}
+  #clips :is(#clipTemplate,#clipBundle,#clipJob)>div {padding: 14px 16px}
+  #clips #clipTransport {gap: 9px}
+}
+@media (max-width:380px) {
+  #clips {--edge: 9px}
+  #clips .clipTop {gap: 5px}
+  #clips #clipHeading {font-size: 18px}
+  #clips #saveClip {padding-inline: 10px}
+  #clips #saveClip svg {display: none}
+  #clips #clipTabs button {font-size: 12px}
+}
+@media (max-width:920px) and (max-height:530px) {
+  #clips #clipTabs {padding-inline: 8px;gap: 0}
+  #clips #clipTabs button {font-size: 12px}
+  #clips #cutRail {padding-block: 5px}
+  #clips #clipButtons, #clips #clipTransport {gap: 8px}
+}
+
+@media (hover:hover) {
+  #clips :is(#clipAbout,#styleFile,#clearClip):hover {color: var(--hi)}
+  #clips :is(#leaveClips,#coverPNG,#packClips,#newTake,#abortClip,#templateClose,#closeBundle):hover,
+  #clips #clipTemplate :is(#readTemplate,#undoTemplate):hover,
+  #clips :is(#pieceTools,#railHeader,#clipOffset,#sceneTime) button:hover,
+  #clips :is(#storySwitch,#directorTabs,.clipChoice,#clipTabs) button[aria-pressed=false]:hover,
+  #clips #clipLoop[aria-pressed=false]:hover {
+    color: var(--fg);
+    border-color: var(--high-edge);
+    background: var(--hover);
+  }
+  #clips :is(#clipPlay,#saveClip,#runBundle,#saveTemplate):hover,
+  #clips #clipLoop[aria-pressed=true]:hover {filter: brightness(1.09)}
+  #clips #clipScenes [data-scene]:hover {color: var(--fg)}
+  #clips #clipScenes [data-scene][aria-pressed=false]:hover canvas,
+  #clips [data-swatch][aria-pressed=false]:hover {box-shadow: 0 0 0 1px var(--faint)}
+  #clips [data-piece]:hover canvas {opacity: 1}
+  #clips .cutGrip:hover::after {background: var(--hi);border-color: var(--base)}
+  #clips [data-moment]:hover, #clips #bundleFormats label:hover {background: var(--hover)}
+  #clips input:not([type=checkbox],[type=range]):hover,
+  #clips #transitionPicker select:hover {border-color: var(--high-edge)}
+}
+@media (prefers-reduced-motion:reduce) {
+  #clips button {transition: none}
+}
